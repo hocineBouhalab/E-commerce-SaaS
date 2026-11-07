@@ -77,3 +77,4 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
 };
 
 export default CategoriesSection;
+

@@ -67,9 +67,9 @@ flowchart TD
 - Integrated dedicated socket rooms (`shop_${shopId}` and `user_${userId}`).
 - Real-time instant notification broadcast when a new order arrives, order status changes, or a customer sends a message.
 
-### 7. 🐳 Production Multi-Stage Docker & Compose Orchestration
-- Separate optimized multi-stage `Dockerfile` configurations for both Backend and Frontend (`standalone` output).
-- Single-command orchestration via `docker-compose.yml` bringing up **MongoDB 7**, **Redis 7 Alpine**, **Express Backend**, and **Next.js Frontend**.
+### 7. 🐳 Production Docker Orchestration & Vercel Serverless Frontend
+- Containerized backend infrastructure orchestrating **MongoDB 7**, **Redis 7 Alpine**, and **Express 5 Backend** via `docker-compose.yml`.
+- Frontend is configured for optimized zero-config deployment on **Vercel** with Next.js 16 App Router, Edge Middleware, and automated asset optimization.
 
 ### 8. 🧪 Automated Testing & CI/CD Pipeline
 - Automated integration test suite powered by **Jest** and **Supertest**.
@@ -94,23 +94,38 @@ flowchart TD
 - [Docker](https://www.docker.com/) & Docker Compose (Recommended)
 - Alternatively: Node.js >= 20.x, MongoDB instance, and Redis server
 
-### Option A: 1-Click Launch with Docker (Recommended)
+### Option A: Launch Backend Services with Docker (Recommended)
 
 ```bash
 # 1. Clone the repository
 git clone https://github.com/hocinuesse/E-commerce-SaaS.git
 cd E-commerce-SaaS
 
-# 2. Start all services (MongoDB, Redis, Backend, Frontend)
+# 2. Start backend services (MongoDB, Redis, Backend API)
 docker compose up --build
 ```
-- Frontend UI: `http://localhost:3000`
 - Backend API: `http://localhost:5000/api/v1`
 - Health Check: `http://localhost:5000/health`
+- WebSocket Server: `ws://localhost:5000`
 
 ---
 
-### Option B: Manual Local Setup
+### Option B: Deploy Frontend to Vercel (Production)
+
+The frontend is decoupled from Docker and engineered for seamless continuous deployment on **Vercel**:
+
+1. Import your GitHub repository into [Vercel](https://vercel.com).
+2. Set the **Root Directory** to `frontend`.
+3. Add the following Environment Variables in the Vercel project settings:
+   - `NEXT_PUBLIC_API_BASE_URL`: `https://your-backend-domain.com/api/v1`
+   - `NEXT_PUBLIC_SOCKET_URL`: `https://your-backend-domain.com`
+   - `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`: Your Cloudinary Cloud Name
+   - `NEXT_PUBLIC_CLOUDINARY_PRESET_NAME`: Your Cloudinary Unsigned Upload Preset
+4. Click **Deploy**. Vercel will build and host your Next.js frontend with global edge caching.
+
+---
+
+### Option C: Manual Local Setup (Frontend & Backend)
 
 #### 1. Backend Setup:
 ```bash
@@ -183,3 +198,4 @@ npm run dev
 
 ## 📄 License
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+

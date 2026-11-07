@@ -6,6 +6,8 @@ import orderService from "@/services/orderService";
 import { IOrder } from "@/interfaces/IOrder";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingCart, Clock, Truck, CheckCircle2, XCircle, Box, Filter, Search, Eye, ChevronDown, AlertCircle } from "lucide-react";
+import { useShopSocket } from "@/hooks/useSocket";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 const STATUS_OPTIONS = [
   { value: "pending", label: "قيد الانتظار", icon: <Clock className="w-4 h-4" />, color: "amber" },
@@ -16,6 +18,7 @@ const STATUS_OPTIONS = [
 ];
 
 export default function ShopOrdersPage() {
+  const { shop } = useAuthStore();
   const [orders, setOrders] = useState<IOrder[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -38,6 +41,18 @@ export default function ShopOrdersPage() {
     };
     fetchOrders();
   }, []);
+
+  // Real-time: receive new orders instantly via Socket.io
+  useShopSocket(shop?._id, {
+    onNewOrder: (data: any) => {
+      if (data?.order) {
+        setOrders((prevOrders) => [
+          data.order,
+          ...prevOrders.filter((ord) => ord._id !== data.order._id),
+        ]);
+      }
+    },
+  });
 
   const handleStatusChange = async (orderId: string, newStatus: string) => {
     try {

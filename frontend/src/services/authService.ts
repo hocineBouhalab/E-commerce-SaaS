@@ -5,12 +5,8 @@ const authService = {
   login: async (email: string, password: string): Promise<User> => {
     try {
       const response = await api.post("/auth/login", { email, password });
-      console.log("Login successful:", response.data.data.user);
       return response.data.data.user;
     } catch (error: Error | any) {
-      console.log(
-        error?.response?.data?.message || "Failed to login. Please try again.",
-      );
       throw new Error(
         error?.response?.data?.message || "Failed to login. Please try again."
       );

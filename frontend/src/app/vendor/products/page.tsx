@@ -127,8 +127,8 @@ export default function ProductsPage() {
   };
 
   const uploadMultipleToCloudinary = async (files: File[]): Promise<string[]> => {
-    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dpjl5q5ef";
-    const presetName = process.env.NEXT_PUBLIC_CLOUDINARY_PRESET_NAME || "ymndhnsz";
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "";
+    const presetName = process.env.NEXT_PUBLIC_CLOUDINARY_PRESET_NAME || "";
 
     const uploadPromises = files.map(file => {
       const data = new FormData();
@@ -225,9 +225,6 @@ export default function ProductsPage() {
   const handleUpdateSpec = (index: number, field: 'name' | 'value', val: string) => {
     const newSpecs = [...(formData.specs || [])];
     newSpecs[index][field] = val;
-    console.log("newSpecs", newSpecs);
-    console.log("formData", formData.specs);
-
     setFormData({ ...formData, specs: newSpecs });
   };
   const handleRemoveSpec = (index: number) => {
@@ -240,8 +237,6 @@ export default function ProductsPage() {
   const handleUpdateHighlight = (index: number, field: 'name' | 'value', val: string) => {
     const newHighlights = [...(formData.highlights || [])];
     newHighlights[index][field] = val;
-    console.log("newHighlights", newHighlights);
-    console.log("formData", formData.highlights);
     setFormData({ ...formData, highlights: newHighlights });
   };
   const handleRemoveHighlight = (index: number) => {

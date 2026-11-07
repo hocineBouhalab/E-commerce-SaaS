@@ -55,3 +55,4 @@ export const PromoCard: React.FC<PromoCardProps> = ({
 };
 
 export default PromoCard;
+

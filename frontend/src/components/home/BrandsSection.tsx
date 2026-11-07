@@ -50,3 +50,4 @@ export const BrandsSection: React.FC = () => {
 };
 
 export default BrandsSection;
+

@@ -113,12 +113,8 @@ export default function CheckoutPage() {
         shippingAddress: formData,
         paymentMethod: paymentMethod,
       });
-      console.log("succesfuly order created");
-
       router.push(`/orders/success?orderId=${res.order._id}`);
     } catch (err: Error | any) {
-      console.log(err.message, "error");
-
       setError(
         err.message ||
         "فشل في تسجيل الطلب، يرجى المحاولة لاحقاً",

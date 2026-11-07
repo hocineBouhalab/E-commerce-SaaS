@@ -179,7 +179,7 @@ const createOrder = async (req: any, res: Response, next: NextFunction) => {
     res.status(201).json({
       status: "success",
       results: createdOrders.length,
-      data: { orders: createdOrders },
+      data: { order: createdOrders[0], orders: createdOrders },
     });
   } catch (error: any) {
     if (session.inTransaction()) {
@@ -255,6 +255,32 @@ const getShopOrders = async (req: any, res: Response, next: NextFunction) => {
   }
 };
 
+const getOrderById = async (req: any, res: Response, next: NextFunction) => {
+  try {
+    const { orderId } = req.params;
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return next(new appError("User not authenticated", 401));
+    }
+
+    const order = await orderModel
+      .findOne({ _id: orderId, user: userId })
+      .populate("items.product", "name price images description category options");
+
+    if (!order) {
+      return next(new appError("Order not found", 404));
+    }
+
+    res.status(200).json({
+      status: "success",
+      data: { order },
+    });
+  } catch (error: Error | any) {
+    next(error);
+  }
+};
+
 const updateOrderStatus = async (
   req: any,
   res: Response,
@@ -306,4 +332,4 @@ const updateOrderStatus = async (
   }
 };
 
-export { createOrder, getUserOrders, getShopOrders, updateOrderStatus };
+export { createOrder, getUserOrders, getShopOrders, getOrderById, updateOrderStatus };

@@ -89,7 +89,6 @@ function ProductPage() {
       const response = await vendorService.getShopBySlug(slug as string);
       setSellerInfo(response);
     } catch (error: Error | any) {
-      console.log(error.message);
       setError(error.message || "failed to get shop");
     } finally {
       setLoading(false);
@@ -102,7 +101,6 @@ function ProductPage() {
       const response = await productsService.getProductById(productId as string);
       setProduct(response);
     } catch (error: Error | any) {
-      console.log(error.message);
       setError(error.message || "failed to get product");
     } finally {
       setLoading(false);
@@ -114,7 +112,6 @@ function ProductPage() {
       const response = await productsService.getReviews(productId as string);
       setLocalReviews(response);
     } catch (error: Error | any) {
-      console.log(error.message);
       setError(error.message || "failed to get reviews");
     }
   };
@@ -147,7 +144,6 @@ function ProductPage() {
       setReviewForm({ name: "", comment: "", rating: 5 });
       setTimeout(() => setReviewSuccess(false), 3000);
     } catch (error: Error | any) {
-      console.log(error.message);
       setError(error.message || "failed to add review");
       setTimeout(() => setError(null), 3000);
     } finally {
@@ -160,11 +156,8 @@ function ProductPage() {
     setLoading(true);
     try {
       const response = await cartService.addToCart(productId as string, qty, selectedOptions);
-      console.log("succeeded", response);
-
       setSellerInfo(response);
     } catch (error: Error | any) {
-      console.log(error.message);
       setError(error.message || "failed to get shop");
     } finally {
       setLoading(false);
@@ -187,14 +180,8 @@ function ProductPage() {
 
   const discount = useMemo(() => {
     if (!product?.discountPrice) return 0;
-    console.log(product?.discountPrice, "", product?.price);
-
     return ((product?.price - product?.discountPrice) / product?.price) * 100;
-
   }, [product?.discountPrice, product?.price]);
-  console.log(product?.discountPrice, "", product?.price);
-
-  console.log(discount);
 
 
 

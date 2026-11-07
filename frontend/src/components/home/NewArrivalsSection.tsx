@@ -55,3 +55,4 @@ export const NewArrivalsSection: React.FC<NewArrivalsSectionProps> = ({
 };
 
 export default NewArrivalsSection;
+

@@ -41,10 +41,9 @@ export default function DashboardAdminPage() {
     try {
       const response = await adminService.totalUsers();
       setTotalUsers(response);
-      console.log("total users", response);
       return response;
     } catch (error) {
-      console.log(error);
+      // silently ignore
     }
   }
 
@@ -52,10 +51,9 @@ export default function DashboardAdminPage() {
     try {
       const response = await adminService.totalOrders();
       setTotalOrders(response);
-      console.log("total orders", response);
       return response;
     } catch (error) {
-      console.log(error);
+      // silently ignore
     }
   }
 
@@ -63,10 +61,9 @@ export default function DashboardAdminPage() {
     try {
       const response = await adminService.getAllStores();
       setTotalStores(response.activeShopsCount);
-      console.log("total stores", response);
       return response.activeShopsCount;
     } catch (error) {
-      console.log(error);
+      // silently ignore
     }
   }
 

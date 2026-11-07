@@ -119,7 +119,6 @@ function StoreSettingsPage() {
         })),
       }))
     } catch (err: Error | any) {
-      console.log(err)
       setError("حدث خطأ في جلب المنتجات")
     } finally {
       setLoading(false)
@@ -137,12 +136,10 @@ function StoreSettingsPage() {
 
     try {
       const response = await vendorService.updateSettings(shop._id, settings)
-      console.log(response, "succesufully saved settings")
       setSettings(response)
       setSavedAt(new Date().toISOString())
       setTimeout(() => setSavedAt(null), 3000)
     } catch (err: Error | any) {
-      console.log(err.message || "حدث خطأ أثناء حفظ الإعدادات")
       setError(err.message || "حدث خطأ أثناء حفظ الإعدادات")
     } finally {
       setSaving(false)

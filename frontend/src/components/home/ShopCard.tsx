@@ -67,3 +67,4 @@ export const ShopCard: React.FC<ShopCardProps> = ({ shop }) => {
 };
 
 export default ShopCard;
+

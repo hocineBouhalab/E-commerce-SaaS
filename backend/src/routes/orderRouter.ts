@@ -4,6 +4,7 @@ import {
   createOrder,
   getShopOrders,
   getUserOrders,
+  getOrderById,
   updateOrderStatus,
 } from "../controllers/createOrder";
 import authorizedRoles from "../middlewares/authorizedRoles";
@@ -28,6 +29,12 @@ router.get(
   protect,
   authorizedRoles(UserRole.CLIENT),
   getUserOrders,
+);
+router.get(
+  "/order/:orderId",
+  protect,
+  authorizedRoles(UserRole.CLIENT),
+  getOrderById,
 );
 router.get(
   "/shop-orders",

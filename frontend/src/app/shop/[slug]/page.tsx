@@ -100,15 +100,12 @@ function SellerStorefront() {
     setLoading(true);
     try {
       const response = await vendorService.getShopBySlug(slug as string);
-      console.log(response, "succefuly fetch shop by slug");
-
       setShop(response.shop);
       setProducts(response.products);
       if (response.shop?.reviews) {
         setLocalReviews(response.shop.reviews);
       }
     } catch (err) {
-      console.log(err);
       setError("فشل تحميل المتجر");
     } finally {
       setLoading(false);
@@ -126,17 +123,12 @@ function SellerStorefront() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log(shop?._id, "shop id");
-    console.log(contactForm, "contact form");
-
     try {
       const response = await shopMessagesService.sendMessage({ ...contactForm, shopId: shop?._id || "" });
-      console.log(response, "succefuly sent message")
       setSent(true);
 
       setContactForm({ senderName: "", senderPhone: "", message: "" });
     } catch (error) {
-      console.log(error);
       setSentError("فشل إرسال رسالتك");
     } finally {
       setTimeout(() => {
@@ -151,12 +143,10 @@ function SellerStorefront() {
     setIsSubmittingReview(true);
     try {
       const response = await vendorService.addReview(shop?._id || "", reviewForm);
-      console.log(response, "succefuly sent review")
       setReviewSuccess(true);
       setReviewForm({ name: "", comment: "", rating: 5 });
       setTimeout(() => setReviewSuccess(false), 3000);
     } catch (error: Error | any) {
-      console.log(error.response.data.message || "failed to add review");
       throw new Error(error.response.data.message || "failed to add review");
     } finally {
       setIsSubmittingReview(false);
@@ -166,10 +156,9 @@ function SellerStorefront() {
   const fetchReviews = async () => {
     try {
       const response = await vendorService.getReviews(shop?._id || "");
-      console.log(response, "succefuly fetched reviews");
       setLocalReviews(response);
     } catch (error) {
-      console.log(error);
+      // silently ignore review fetch errors
     }
   }
   useEffect(() => {

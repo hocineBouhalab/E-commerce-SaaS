@@ -39,8 +39,8 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
           try {
             const fetchedShop = await vendorService.getMyShop();
             setShop(fetchedShop);
-          } catch (error: Error | any) {
-            console.log(error.message || "failed to get shop");
+          } catch {
+            // failed to load shop silently
           }
         }
 

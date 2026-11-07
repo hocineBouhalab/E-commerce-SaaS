@@ -148,3 +148,4 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 };
 
 export default CartDrawer;
+

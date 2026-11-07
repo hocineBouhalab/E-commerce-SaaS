@@ -143,3 +143,4 @@ export const HomeFooter: React.FC = () => {
 };
 
 export default HomeFooter;
+

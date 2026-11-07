@@ -18,6 +18,7 @@ import {
   CheckCheck,
   AlertCircle,
 } from "lucide-react";
+import { useShopSocket } from "@/hooks/useSocket";
 
 interface Message {
   _id: string;
@@ -58,6 +59,18 @@ export default function VendorMessagesPage() {
   useEffect(() => {
     fetchMessages();
   }, [shop?._id]);
+
+  // Real-time: receive new messages instantly via Socket.io
+  useShopSocket(shop?._id, {
+    onNewMessage: (data: any) => {
+      if (data?.data) {
+        setMessages((prev) => [
+          data.data,
+          ...prev.filter((m) => m._id !== data.data._id),
+        ]);
+      }
+    },
+  });
 
   const handleMarkAsRead = async (msg: Message) => {
     if (msg.isRead) return;

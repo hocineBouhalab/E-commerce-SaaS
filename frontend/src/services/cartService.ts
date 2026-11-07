@@ -6,7 +6,6 @@ const cartService = {
       const response = await api.post("/cart/add", { productId, quantity, options });
       return response.data.data ?? response.data;
     } catch (error: Error | any) {
-      console.log(error.response?.data?.message || "failed to add to cart");
       throw new Error(error.response?.data?.message || "failed to add to cart");
     }
   },
@@ -16,7 +15,6 @@ const cartService = {
       const response = await api.get("/cart");
       return response.data.data?.cart ?? response.data.data ?? response.data;
     } catch (error: Error | any) {
-      console.log(error.response?.data?.message || "failed to get cart");
       throw new Error(error.response?.data?.message || "failed to get cart");
     }
   },
@@ -25,7 +23,6 @@ const cartService = {
       const response = await api.get("/cart");
       return response.data.cartLength ?? 0;
     } catch (error: Error | any) {
-      console.log(error.response?.data?.message || "failed to get cart length");
       throw new Error(error.response?.data?.message || "failed to get cart length");
     }
   },
@@ -35,7 +32,6 @@ const cartService = {
       const response = await api.patch("/cart/update", { action, productId });
       return response.data.data?.cart ?? response.data.data ?? response.data;
     } catch (error: Error | any) {
-      console.log(error.response?.data?.message || "failed to update cart item");
       throw new Error(error.response?.data?.message || "failed to update cart item");
     }
   },
@@ -45,7 +41,6 @@ const cartService = {
       const response = await api.delete(`/cart/delete/${productId}`);
       return response.data.data?.cart ?? response.data.data ?? response.data;
     } catch (error: Error | any) {
-      console.log(error.response?.data?.message || "failed to remove cart item");
       throw new Error(error.response?.data?.message || "failed to remove cart item");
     }
   }

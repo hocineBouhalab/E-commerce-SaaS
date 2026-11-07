@@ -27,6 +27,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import productsService from "@/services/productsService";
 import { OrderMethod, currency } from "@/interfaces/IProduct";
+import { useShopSocket } from "@/hooks/useSocket";
 
 export default function DashboardVendorPage() {
   const { user, shop, setShop } = useAuthStore();
@@ -40,6 +41,17 @@ export default function DashboardVendorPage() {
     null,
   );
   const [salesData, setChartData] = useState([]);
+
+  // Real-time Socket.io: auto-refresh KPIs when a new order arrives
+  useShopSocket(shop?._id, {
+    onNewOrder: () => {
+      if (shop?._id) {
+        getSalesRevenue();
+        getActiveProductsCount();
+        monthlySalesReport();
+      }
+    },
+  });
 
   useEffect(() => {
     const fetchShopData = async () => {
@@ -78,12 +90,9 @@ export default function DashboardVendorPage() {
     setError(null);
     try {
       const response = await vendorService.getTotalSales(shop?._id);
-      console.log(response);
-
       setSalesRevenue(response.totalSales || 0);
       setNewOrdersCount(response.newOrders || 0);
     } catch (error: Error | any) {
-      console.log(error.response.data.message || "failed to get sales revenue");
       setError(error.response.data.message || "failed to get sales revenue");
     } finally {
       setIsLoading(false);
@@ -96,11 +105,7 @@ export default function DashboardVendorPage() {
     try {
       const response = await productsService.getShopProducts(shop?._id);
       setActiveProductsCount(response.productsCount || 0);
-      console.log(response.productsCount);
     } catch (error: Error | any) {
-      console.log(
-        error.response.data.message || "failed to get active products count",
-      );
       setError(
         error.response.data.message || "failed to get active products count",
       );
@@ -116,12 +121,8 @@ export default function DashboardVendorPage() {
     setError(null);
     try {
       const response = await vendorService.monthlySalesReport(shop?._id);
-      console.log(response);
       setChartData(response)
     } catch (error: Error | any) {
-      console.log(
-        error.response.data.message || "failed to get monthly sales report",
-      );
       setError(
         error.response.data.message || "failed to get monthly sales report",
       );

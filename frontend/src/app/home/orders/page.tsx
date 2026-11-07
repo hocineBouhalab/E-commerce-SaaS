@@ -7,8 +7,11 @@ import orderService from "@/services/orderService";
 import { IOrder } from "@/interfaces/IOrder";
 import { motion } from "framer-motion";
 import { Package, Clock, Truck, CheckCircle2, XCircle, ArrowRight, MapPin, Map, Box } from "lucide-react";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useUserSocket } from "@/hooks/useSocket";
 
 export default function CustomerOrdersPage() {
+  const { user } = useAuthStore();
   const [orders, setOrders] = useState<IOrder[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,6 +31,19 @@ export default function CustomerOrdersPage() {
     };
     fetchOrders();
   }, []);
+
+  // Real-time: update order status instantly when updated by vendor/admin
+  useUserSocket(user?.id || user?._id, {
+    onOrderStatusUpdated: (data: any) => {
+      if (data?.order) {
+        setOrders((prev) =>
+          prev.map((o) =>
+            o._id === data.order._id ? { ...o, status: data.order.status } : o
+          )
+        );
+      }
+    },
+  });
 
   const getTimeline = (status: IOrder["status"]) => {
     const steps = [

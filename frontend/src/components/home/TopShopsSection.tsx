@@ -39,3 +39,4 @@ export const TopShopsSection: React.FC<TopShopsSectionProps> = ({ shops }) => {
 };
 
 export default TopShopsSection;
+

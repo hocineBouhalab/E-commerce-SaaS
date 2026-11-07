@@ -4,12 +4,9 @@ const orderService = {
   createOrder: async (orderData: any) => {
     try {
       const response = await api.post("/orders/create-order", orderData);
-      console.log("succusfuly add order", response.data.data.orders);
-
-      return response.data.data.order;
+      return response.data.data;
     } catch (error: Error | any) {
-      console.log(error.response.data.message || "failed to create order");
-      throw new Error(error.response.data.message || "failed to create order");
+      throw new Error(error.response?.data?.message || "failed to create order");
     }
   },
 
@@ -18,9 +15,19 @@ const orderService = {
       const response = await api.get("/orders/user-orders");
       return response.data.data.orders;
     } catch (error: Error | any) {
-      console.log(error.response.data.message || "failed to get user orders");
       throw new Error(
-        error.response.data.message || "failed to get user orders",
+        error.response?.data?.message || "failed to get user orders",
+      );
+    }
+  },
+
+  getOrderById: async (orderId: string) => {
+    try {
+      const response = await api.get(`/orders/order/${orderId}`);
+      return response.data.data.order;
+    } catch (error: Error | any) {
+      throw new Error(
+        error.response?.data?.message || "failed to get order details",
       );
     }
   },
@@ -30,9 +37,8 @@ const orderService = {
       const response = await api.get("/orders/shop-orders");
       return response.data.data.orders;
     } catch (error: Error | any) {
-      console.log(error.response.data.message || "failed to get shop orders");
       throw new Error(
-        error.response.data.message || "failed to get shop orders",
+        error.response?.data?.message || "failed to get shop orders",
       );
     }
   },
@@ -45,11 +51,8 @@ const orderService = {
       );
       return response.data.data.order;
     } catch (error: Error | any) {
-      console.log(
-        error.response.data.message || "failed to update order status",
-      );
       throw new Error(
-        error.response.data.message || "failed to update order status",
+        error.response?.data?.message || "failed to update order status",
       );
     }
   },
@@ -59,8 +62,7 @@ const orderService = {
       const response = await api.get(`/shops/shop-id/${id}`);
       return response.data.data.shop;
     } catch (error: Error | any) {
-      console.log(error.response.data.message || "failed to get shop info");
-      throw new Error(error.response.data.message || "failed to get shop info");
+      throw new Error(error.response?.data?.message || "failed to get shop info");
     }
   },
 };

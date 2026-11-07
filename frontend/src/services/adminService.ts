@@ -7,7 +7,6 @@ const adminService = {
       const response = await api.get("/admin/shops");
       return response.data.data;
     } catch (error: Error | any) {
-      console.log(error.response?.data?.message || "failed to get all stores");
       throw new Error(
         error.response?.data?.message || "failed to get all stores",
       );
@@ -21,9 +20,6 @@ const adminService = {
       });
       return response.data.data.shop;
     } catch (error: Error | any) {
-      console.log(
-        error.response?.data?.message || "failed to update store status",
-      );
       throw new Error(
         error.response?.data?.message || "failed to update store status",
       );
@@ -35,9 +31,6 @@ const adminService = {
       const response = await api.get(`/admin/shops/${shopId}`);
       return response.data.data.shop;
     } catch (error: Error | any) {
-      console.log(
-        error.response?.data?.message || "failed to get store details",
-      );
       throw new Error(
         error.response?.data?.message || "failed to get store details",
       );
@@ -49,7 +42,6 @@ const adminService = {
       const response = await api.get("/admin/users");
       return response.data.data.totalUsers;
     } catch (error: Error | any) {
-      console.log(error.response?.data?.message || "failed to get total users");
       throw new Error(error.response?.data?.message || "failed to get total users");
     }
   },
@@ -59,7 +51,6 @@ const adminService = {
       const response = await api.get("/admin/orders");
       return response.data.data.totalOrders;
     } catch (error: Error | any) {
-      console.log(error.response?.data?.message || "failed to get total orders");
       throw new Error(error.response?.data?.message || "failed to get total orders");
     }
   },

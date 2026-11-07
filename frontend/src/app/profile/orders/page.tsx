@@ -8,15 +8,16 @@ import { Package, Clock, CheckCircle2, Truck, XCircle, ChevronRight, Store, Shop
 import Link from "next/link";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
+import { useUserSocket } from "@/hooks/useSocket";
 
 export default function CustomerOrdersPage() {
-    const { user, isAuth, logout } = useAuthStore();
+    const { user, logout } = useAuthStore();
     const router = useRouter();
     const [orders, setOrders] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (!isAuth) {
+        if (!user) {
             router.push("/login");
             return;
         }
@@ -33,19 +34,32 @@ export default function CustomerOrdersPage() {
         };
 
         fetchOrders();
-    }, [isAuth, router]);
+    }, [user, router]);
+
+    // Real-time: update order status instantly via Socket.io
+    useUserSocket(user?.id || user?._id, {
+        onOrderStatusUpdated: (data: any) => {
+            if (data?.order) {
+                setOrders((prev) =>
+                    prev.map((o) =>
+                        o._id === data.order._id ? { ...o, status: data.order.status } : o
+                    )
+                );
+            }
+        },
+    });
 
     const getStatusBadge = (status: string) => {
         switch (status) {
-            case "PENDING":
+            case "pending":
                 return <span className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 rounded-full text-xs font-bold border border-amber-200"><Clock size={14} /> قيد المراجعة</span>;
-            case "PROCESSING":
+            case "processing":
                 return <span className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs font-bold border border-blue-200"><Package size={14} /> جاري التجهيز</span>;
-            case "SHIPPED":
+            case "shipped":
                 return <span className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold border border-indigo-200"><Truck size={14} /> تم الشحن</span>;
-            case "DELIVERED":
+            case "delivered":
                 return <span className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold border border-emerald-200"><CheckCircle2 size={14} /> تم التوصيل</span>;
-            case "CANCELLED":
+            case "cancelled":
                 return <span className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 text-rose-700 rounded-full text-xs font-bold border border-rose-200"><XCircle size={14} /> ملغى</span>;
             default:
                 return <span className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-full text-xs font-bold border border-slate-200">{status}</span>;

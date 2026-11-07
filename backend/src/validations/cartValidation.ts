@@ -12,3 +12,4 @@ export const addToCartSchema = z.object({
     )
     .optional(),
 });
+
