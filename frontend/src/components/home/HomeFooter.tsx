@@ -75,38 +75,38 @@ export const HomeFooter: React.FC = () => {
           {[
             [
               "المتجر",
-              "الأقسام",
-              "العروض",
-              "الجديد",
-              "الأكثر مبيعاً",
-              "العلامات التجارية",
+              { label: "الأقسام", href: "#categories" },
+              { label: "العروض", href: "#offers" },
+              { label: "الجديد", href: "#new" },
+              { label: "الأكثر مبيعاً", href: "#best" },
+              { label: "العلامات التجارية", href: "#brands" },
             ],
             [
               "خدماتنا",
-              "توصيل سريع",
-              "دفع آمن",
-              "استرجاع مجاني",
-              "ضمان الجودة",
-              "خدمة العملاء",
+              { label: "توصيل سريع", href: "#offers" },
+              { label: "دفع آمن", href: "#about" },
+              { label: "استرجاع مجاني", href: "#about" },
+              { label: "ضمان الجودة", href: "#about" },
+              { label: "خدمة العملاء", href: "#about" },
             ],
             [
               "عن EcoMart",
-              "من نحن",
-              "المدونة",
-              "الشركاء",
-              "الوظائف",
-              "سياسة الخصوصية",
+              { label: "من نحن", href: "#about" },
+              { label: "المدونة", href: "#" },
+              { label: "الشركاء", href: "#brands" },
+              { label: "الوظائف", href: "#" },
+              { label: "سياسة الخصوصية", href: "#" },
             ],
-          ].map(([title, ...links]) => (
-            <div key={title}>
-              <b className="block text-lg font-black text-slate-800">{title}</b>
-              {links.map((link) => (
+          ].map(([title, ...items]) => (
+            <div key={String(title)}>
+              <b className="block text-lg font-black text-slate-800">{String(title)}</b>
+              {(items as Array<{ label: string; href: string }>).map((item) => (
                 <a
-                  href="#"
-                  key={link}
+                  href={item.href || "#"}
+                  key={item.label}
                   className="mt-3 block text-sm text-slate-500 transition hover:text-emerald-700"
                 >
-                  {link}
+                  {item.label}
                 </a>
               ))}
             </div>

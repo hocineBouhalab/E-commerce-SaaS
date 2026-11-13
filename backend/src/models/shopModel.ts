@@ -78,11 +78,11 @@ const shopSchema: Schema<IShop> = new Schema(
     orderMethod: {
       type: String,
       enum: Object.values(OrderMethod),
-      default: OrderMethod.NONE,
+      default: OrderMethod.BOTH,
     },
     rating: {
       type: Number,
-      min: [1, "Rating must be above 1.0"],
+      min: [0, "Rating must be greater than or equal to 0"],
       max: [5, "Rating must be below 5.0"],
       default: 0,
     },
@@ -101,7 +101,7 @@ const shopSchema: Schema<IShop> = new Schema(
     status: {
       type: String,
       enum: ShopStatus,
-      default: ShopStatus.PENDING,
+      default: ShopStatus.ACTIVE,
     },
     shippingNote: {
       type: String,
@@ -111,22 +111,20 @@ const shopSchema: Schema<IShop> = new Schema(
   { timestamps: true },
 );
 
-shopSchema.pre<IShop>("save", function () {
-  if (this.isModified("name")) {
-    if (!this.slug) {
-      const hasArabic = /[\u0600-\u06FF]/.test(this.name);
-      if (hasArabic) {
-        this.slug = this.name
-          .toLowerCase()
-          .trim()
-          .replace(/[^\w\s\u0600-\u06FF-]/g, "")
-          .replace(/\s+/g, "-");
-      } else {
-        this.slug = slugify(this.name, {
-          lower: true,
-          strict: true,
-        });
-      }
+shopSchema.pre<IShop>("validate", function () {
+  if (this.isModified("name") || !this.slug) {
+    const hasArabic = /[\u0600-\u06FF]/.test(this.name);
+    if (hasArabic) {
+      this.slug = this.name
+        .toLowerCase()
+        .trim()
+        .replace(/[^\w\s\u0600-\u06FF-]/g, "")
+        .replace(/\s+/g, "-");
+    } else {
+      this.slug = slugify(this.name, {
+        lower: true,
+        strict: true,
+      });
     }
   }
 });

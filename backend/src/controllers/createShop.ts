@@ -6,6 +6,7 @@ import productModel from "../models/productModel";
 import orderModel from "../models/orderModel";
 import { OrderStatus } from "../interfaces/ICart";
 import slugify from "slugify";
+import { ShopStatus } from "../interfaces/IShop";
 
 const createShop = async (req: any, res: Response, next: NextFunction) => {
   try {
@@ -39,6 +40,7 @@ const createShop = async (req: any, res: Response, next: NextFunction) => {
       name,
       description,
       owner: ownerId,
+      status: ShopStatus.ACTIVE,
     });
 
     const shopOwner = mongoose.model("User");

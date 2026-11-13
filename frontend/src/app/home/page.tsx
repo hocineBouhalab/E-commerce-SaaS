@@ -316,7 +316,39 @@ export default function HomePage() {
       {/* 11. Trusted Brands */}
       <BrandsSection />
 
-      {/* 12. Footer & Floating Support */}
+      {/* 12. About / Platform Summary */}
+      <section id="about" className="mx-auto max-w-[1500px] px-5 py-12">
+        <div className="overflow-hidden rounded-[32px] border border-emerald-100 bg-gradient-to-r from-emerald-50 via-white to-teal-50 p-8 shadow-sm md:p-10">
+          <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+            <div>
+              <span className="text-xs font-black text-emerald-700">عن المنصة</span>
+              <h2 className="mt-3 text-3xl font-black text-slate-900 sm:text-4xl">
+                سوق فريد يجمع المتاجر، المنتجات، والتجربة المريحة في مكان واحد
+              </h2>
+              <p className="mt-4 max-w-2xl text-base leading-8 text-slate-600">
+                تقدم EcoMart منصة متكاملة للتسوق عبر متجر متعدد المتاجر مع تجارب مخصصة، عروض مستمرة، تنوع منتجات، ودعم فني متواصل.
+                كل متجر يتمتع بهويته الخاصة، في بيئة موحدة تدعم النمو والراحة للمتسوقين والبائعين معاً.
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[
+                { value: "+500", label: "منتج مصنف", tone: "emerald" },
+                { value: "24/7", label: "دعم متواصل", tone: "teal" },
+                { value: "30%", label: "معدل زيادة الطلبات", tone: "amber" },
+                { value: "4", label: "أدوار داخل المنصة", tone: "sky" },
+              ].map((item) => (
+                <div key={item.label} className="rounded-2xl border border-white/70 bg-white/70 p-5 shadow-sm">
+                  <div className={`text-3xl font-black text-${item.tone}-700`}>{item.value}</div>
+                  <div className="mt-2 text-sm font-bold text-slate-600">{item.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 13. Footer & Floating Support */}
       <HomeFooter />
 
       {/* 13. Slide-over Cart Drawer */}

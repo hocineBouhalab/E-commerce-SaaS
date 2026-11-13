@@ -4,7 +4,7 @@ function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>)
   return (
     <div
       className={cn(
-        "animate-pulse rounded-md bg-gradient-to-r from-primary/8 via-primary/12 to-primary/8 bg-[length:200%_100%]",
+        "animate-pulse rounded-md bg-linear-to-r from-primary/8 via-primary/12 to-primary/8 bg-[length:200%_100%]",
         className
       )}
       style={{

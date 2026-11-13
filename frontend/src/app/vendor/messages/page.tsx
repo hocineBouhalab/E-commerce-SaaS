@@ -372,7 +372,7 @@ export default function VendorMessagesPage() {
                   {/* Detail Header */}
                   <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                     <div className="flex items-center gap-4">
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-50 flex items-center justify-center font-bold text-xl text-emerald-700 border border-emerald-200">
+                      <div className="w-14 h-14 rounded-2xl bg-linear-to-br from-emerald-100 to-emerald-50 flex items-center justify-center font-bold text-xl text-emerald-700 border border-emerald-200">
                         {selectedMessage.senderName.charAt(0).toUpperCase()}
                       </div>
                       <div>

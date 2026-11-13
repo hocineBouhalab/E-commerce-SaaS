@@ -13,12 +13,26 @@ const router = Router();
 router.post(
   "/add",
   optionalProtect,
-  authorizedRoles(UserRole.CLIENT),
   validate({ body: addToCartSchema }),
-  asyncWrapper(addToCart)
+  asyncWrapper(addToCart),
 );
-router.get("/", optionalProtect, authorizedRoles(UserRole.CLIENT), asyncWrapper(getCart));
-router.delete("/delete/:id", optionalProtect, authorizedRoles(UserRole.CLIENT), asyncWrapper(removeFromCart));
-router.patch("/update", optionalProtect, authorizedRoles(UserRole.CLIENT), asyncWrapper(updateCartItemQuantity));
+
+router.get(
+  "/",
+  optionalProtect,
+  asyncWrapper(getCart),
+);
+
+router.delete(
+  "/delete/:id",
+  optionalProtect,
+  asyncWrapper(removeFromCart),
+);
+
+router.patch(
+  "/update",
+  optionalProtect,
+  asyncWrapper(updateCartItemQuantity),
+);
 
 export default router;

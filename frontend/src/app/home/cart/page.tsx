@@ -86,7 +86,7 @@ export default function CartPage() {
         )}
       </AnimatePresence>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+      <div className="max-w-350 mx-auto px-4 sm:px-6">
         
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-6 border-b border-white/5">
@@ -197,7 +197,7 @@ export default function CartPage() {
             </div>
 
             {/* Sticky Order Summary */}
-            <div className="w-full lg:w-[400px] shrink-0 sticky top-28">
+            <div className="w-full lg:w-100 shrink-0 sticky top-28">
               <div className="glass-card p-6 rounded-3xl border border-white/10 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl"></div>
                 
@@ -229,7 +229,7 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                <Link href="/home/checkout" className="mt-8 w-full block text-center rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 py-4 font-black text-white shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)] transition-all duration-300 relative z-10 active:scale-[0.98]">
+                <Link href="/home/checkout" className="mt-8 w-full block text-center rounded-2xl bg-linear-to-r from-emerald-500 to-teal-600 py-4 font-black text-white shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)] transition-all duration-300 relative z-10 active:scale-[0.98]">
                   متابعة للدفع الآمن
                 </Link>
 

@@ -17,6 +17,7 @@ const createOrder = async (req: any, res: Response, next: NextFunction) => {
     session.startTransaction();
 
     const { shippingAddress, paymentMethod } = req.body;
+    const normalizedPaymentMethod = paymentMethod || OrderMethod.COD;
     const userId = req.user?.id;
 
     if (!userId) {
@@ -92,6 +93,35 @@ const createOrder = async (req: any, res: Response, next: NextFunction) => {
       });
     }
 
+    const shopIds = [...new Set(enrichedItems.map((item) => item.shop.toString()))];
+    const shops = await shopModel.find({ _id: { $in: shopIds } }).session(session);
+    const shopMap = new Map(shops.map((shop: any) => [shop._id.toString(), shop]));
+
+    for (const item of enrichedItems) {
+      const shopId = item.shop;
+      const shop = shopMap.get(shopId.toString());
+
+      if (!shop) {
+        await session.abortTransaction();
+        return next(new appError(`Shop not found for product: ${item.product}`, 404));
+      }
+
+      const allowedMethods =
+        shop.orderMethod === OrderMethod.BOTH
+          ? [OrderMethod.COD, OrderMethod.CARD]
+          : [shop.orderMethod];
+
+      if (!allowedMethods.includes(normalizedPaymentMethod)) {
+        await session.abortTransaction();
+        return next(
+          new appError(
+            `Payment method ${normalizedPaymentMethod} is not supported by shop "${shop.name}".`,
+            400,
+          ),
+        );
+      }
+    }
+
     const ordersByShop = new Map<
       string,
       { items: any[]; totalAmount: number }
@@ -149,7 +179,7 @@ const createOrder = async (req: any, res: Response, next: NextFunction) => {
             shippingAddress,
             totalAmount: Number(group.totalAmount.toFixed(2)),
             status: OrderStatus.PENDING,
-            paymentMethod: paymentMethod,
+            paymentMethod: normalizedPaymentMethod,
             cartId: cart._id,
           },
         ],

@@ -48,7 +48,7 @@ function OrderSuccessContent() {
         {/* Success Icon */}
         <div className="relative mx-auto w-28 h-28">
           <div className="absolute inset-0 bg-emerald-500/20 rounded-full animate-ping" />
-          <div className="relative w-28 h-28 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-full flex items-center justify-center shadow-2xl shadow-emerald-500/30">
+          <div className="relative w-28 h-28 bg-linear-to-br from-emerald-500 to-emerald-600 rounded-full flex items-center justify-center shadow-2xl shadow-emerald-500/30">
             <CheckCircle2 className="w-14 h-14 text-white" />
           </div>
         </div>

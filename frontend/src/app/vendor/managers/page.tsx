@@ -136,10 +136,10 @@ export default function VendorManagers() {
                 transition={{ delay: idx * 0.1 }}
                 className="bg-white shadow-sm p-6 rounded-3xl border border-slate-200 hover:border-emerald-300 transition-colors group relative overflow-hidden"
               >
-                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-emerald-600"></div>
+                <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-emerald-400 to-emerald-600"></div>
                 
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white font-black text-xl shadow-md">
+                  <div className="w-14 h-14 rounded-2xl bg-linear-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white font-black text-xl shadow-md">
                     {manager.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1">

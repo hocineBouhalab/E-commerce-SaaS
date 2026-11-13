@@ -166,7 +166,7 @@ export default function ShopOrdersPage() {
                 <div key={order._id} className={`transition-colors ${isUpdating ? "bg-emerald-50/50" : ""}`}>
                   {/* Order Row */}
                   <div className="p-5 flex flex-wrap items-center gap-6 hover:bg-emerald-50/30 hover:border-r-4 hover:border-r-emerald-500 transition-all duration-300 cursor-pointer" onClick={() => setExpandedOrder(isExpanded ? null : order._id)}>
-                    <div className="flex-1 min-w-[180px]">
+                    <div className="flex-1 min-w-45">
                       <p className="font-mono text-xs text-slate-400 mb-1">#{order._id.slice(-8).toUpperCase()}</p>
                       <p className="text-sm font-bold text-slate-900">{new Date(order.createdAt).toLocaleDateString("ar-EG")} — {new Date(order.createdAt).toLocaleTimeString("ar-EG", { hour: '2-digit', minute: '2-digit' })}</p>
                     </div>

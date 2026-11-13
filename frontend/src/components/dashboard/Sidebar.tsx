@@ -114,7 +114,7 @@ export default function Sidebar() {
         <div className="p-4 border-t border-slate-100 shrink-0">
           <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between group overflow-hidden">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shrink-0 font-bold text-white shadow-md">
+              <div className="w-10 h-10 rounded-xl bg-linear-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shrink-0 font-bold text-white shadow-md">
                 {user?.name?.charAt(0).toUpperCase()}
               </div>
               {!isCollapsed && (

@@ -33,12 +33,11 @@ const createProduct = async (req: any, res: Response, next: NextFunction) => {
       !category ||
       stock === undefined ||
       longDescription === undefined ||
-      tagline === undefined ||
-      !specs
+      tagline === undefined
     ) {
       return next(
         new appError(
-          "name, description, price, category, images and stock and longDescription and tagline and specs are required",
+          "name, description, price, category, stock, longDescription and tagline are required",
           400,
         ),
       );
@@ -55,15 +54,15 @@ const createProduct = async (req: any, res: Response, next: NextFunction) => {
       description,
       longDescription,
       tagline,
-      specs,
-      highlights,
+      specs: specs ?? [],
+      highlights: highlights ?? [],
       price,
       category,
       discountPrice,
-      images,
+      images: images ?? [],
       stock,
-      options,
-      offers,
+      options: options ?? [],
+      offers: offers ?? [],
     });
 
     res.status(201).json({
