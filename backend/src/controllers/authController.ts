@@ -101,6 +101,14 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
       return next(new appError("Incorrect email or password", 401));
     }
 
+    if (req.sessionID) {
+      try {
+        await mergeCart(req.sessionID, findUser._id);
+      } catch (mergeErr) {
+        // Silently continue if merge fails so login is never blocked
+      }
+    }
+
     await createSendToken(findUser, 200, res);
   } catch (error) {
     next(error);

@@ -32,6 +32,43 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [, setError] = useState<string | null>(null);
 
+  const normalizeCartItems = (items: any[] = []) => {
+    const map = new Map<string, any>();
+
+    items.forEach((item) => {
+      const productId =
+        item?.product?._id ||
+        item?.product?.id ||
+        (typeof item?.product === "string" ? item.product : item?._id);
+      if (!productId) return;
+
+      const existing = map.get(productId);
+      if (existing) {
+        existing.quantity += Number(item.quantity || 1);
+        if (typeof existing.product !== "object" && typeof item.product === "object") {
+          existing.product = item.product;
+        }
+        return;
+      }
+
+      map.set(productId, {
+        ...item,
+        quantity: Number(item.quantity || 1),
+      });
+    });
+
+    return Array.from(map.values());
+  };
+
+  const fetchCart = async () => {
+    try {
+      const cartData = await cartService.getCart();
+      setCart(normalizeCartItems(cartData?.items || []));
+    } catch (err: any) {
+      console.error("Failed to fetch cart:", err);
+    }
+  };
+
   // Platform Data
   const [products, setProducts] = useState<IProduct[]>([]);
   const [deals, setDeals] = useState<IProduct[]>([]);
@@ -72,6 +109,7 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchInitialData();
+    fetchCart();
   }, []);
 
   // Debounced search / category filter
@@ -111,28 +149,32 @@ export default function HomePage() {
 
   // Cart Handlers
   const handleAddToCart = async (product: IProduct) => {
+    const productId = product._id;
+
     try {
-      // Optimistic state update
       setCart((current) => {
-        const existing = current.find(
-          (item) => (item.product?._id || item.product?.id) === product._id
+        const updated = [...current];
+        const existingIndex = updated.findIndex(
+          (item) => (item.product?._id || item.product?.id) === productId
         );
-        if (existing) {
-          return current.map((item) =>
-            (item.product?._id || item.product?.id) === product._id
-              ? { ...item, quantity: item.quantity + 1 }
-              : item
-          );
+
+        if (existingIndex >= 0) {
+          updated[existingIndex] = {
+            ...updated[existingIndex],
+            quantity: Number(updated[existingIndex].quantity || 0) + 1,
+          };
+          return normalizeCartItems(updated);
         }
-        return [...current, { product, quantity: 1 }];
+
+        return normalizeCartItems([...updated, { product, quantity: 1 }]);
       });
 
-      const response = await cartService.addToCart(product._id, 1);
-      if (response?.items) {
-        setCart(response.items);
-      }
+      const response = await cartService.addToCart(productId, 1);
+      const cartItems = response?.items || [];
+      setCart(normalizeCartItems(cartItems));
     } catch (err: any) {
       console.error("Failed to add product to cart:", err);
+      await fetchCart();
     }
   };
 
@@ -142,26 +184,27 @@ export default function HomePage() {
   ) => {
     try {
       setCart((current) =>
-        current
-          .map((item) => {
-            const id = item.product?._id || item.product?.id;
-            if (id === productId) {
-              return {
-                ...item,
-                quantity: action === "increase" ? item.quantity + 1 : item.quantity - 1,
-              };
-            }
-            return item;
-          })
-          .filter((item) => item.quantity > 0)
+        normalizeCartItems(
+          current
+            .map((item) => {
+              const id = item.product?._id || item.product?.id;
+              if (id === productId) {
+                const nextQty = action === "increase" ? item.quantity + 1 : item.quantity - 1;
+                return nextQty > 0 ? { ...item, quantity: nextQty } : null;
+              }
+              return item;
+            })
+            .filter(Boolean)
+        )
       );
 
       const response = await cartService.updateCartItem(action, productId);
       if (response?.items) {
-        setCart(response.items);
+        setCart(normalizeCartItems(response.items));
       }
     } catch (err: any) {
       console.error("Failed to update cart quantity:", err);
+      await fetchCart();
     }
   };
 

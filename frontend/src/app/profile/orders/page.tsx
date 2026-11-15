@@ -9,6 +9,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
 import { useUserSocket } from "@/hooks/useSocket";
+import { formatImageUrl } from "@/lib/imageHelper";
 
 export default function CustomerOrdersPage() {
     const { user, logout } = useAuthStore();
@@ -143,7 +144,7 @@ export default function CustomerOrdersPage() {
                                         <div key={index} className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
                                             <div className="w-20 h-20 bg-slate-100 rounded-xl overflow-hidden border border-slate-200 shrink-0">
                                                 {item.product?.images?.[0] ? (
-                                                    <img src={item.product.images[0]} alt={item.product.name} className="w-full h-full object-cover" />
+                                                    <img src={formatImageUrl(item.product.images[0])} alt={item.product?.name || "منتج"} className="w-full h-full object-cover" />
                                                 ) : (
                                                     <div className="w-full h-full flex items-center justify-center text-slate-300"><Package size={24} /></div>
                                                 )}

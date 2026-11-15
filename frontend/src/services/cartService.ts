@@ -1,10 +1,25 @@
 import api from "@/lib/api";
 
+const normalizeCartResponse = (payload: any) => {
+  if (!payload) return { items: [] };
+
+  if (Array.isArray(payload)) {
+    return { items: payload };
+  }
+
+  const cart = payload.data?.cart ?? payload.cart ?? payload.data ?? payload;
+
+  return {
+    ...cart,
+    items: Array.isArray(cart?.items) ? cart.items : [],
+  };
+};
+
 const cartService = {
   addToCart: async (productId: any, quantity: number, options?: any) => {
     try {
       const response = await api.post("/cart/add", { productId, quantity, options });
-      return response.data.data ?? response.data;
+      return normalizeCartResponse(response.data);
     } catch (error: Error | any) {
       throw new Error(error.response?.data?.message || "failed to add to cart");
     }
@@ -13,7 +28,7 @@ const cartService = {
   getCart: async () => {
     try {
       const response = await api.get("/cart");
-      return response.data.data?.cart ?? response.data.data ?? response.data;
+      return normalizeCartResponse(response.data);
     } catch (error: Error | any) {
       throw new Error(error.response?.data?.message || "failed to get cart");
     }
@@ -30,7 +45,7 @@ const cartService = {
   updateCartItem: async (action: string, productId: string) => {
     try {
       const response = await api.patch("/cart/update", { action, productId });
-      return response.data.data?.cart ?? response.data.data ?? response.data;
+      return normalizeCartResponse(response.data);
     } catch (error: Error | any) {
       throw new Error(error.response?.data?.message || "failed to update cart item");
     }
@@ -39,7 +54,7 @@ const cartService = {
   removeCartItem: async (productId: string) => {
     try {
       const response = await api.delete(`/cart/delete/${productId}`);
-      return response.data.data?.cart ?? response.data.data ?? response.data;
+      return normalizeCartResponse(response.data);
     } catch (error: Error | any) {
       throw new Error(error.response?.data?.message || "failed to remove cart item");
     }

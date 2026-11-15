@@ -68,6 +68,17 @@ const addToCart = async (
           totalPrice: finalPrice * quantity,
         });
 
+        await cart.populate([
+          {
+            path: "items.product",
+            select: "name price discountPrice images stock",
+          },
+          {
+            path: "items.shop",
+            select: "name slug orderMethod",
+          },
+        ]);
+
         res.status(200).json({
           status: "success",
           message: "Product added to cart successfully",
@@ -145,6 +156,17 @@ const addToCart = async (
     );
 
     await cart.save();
+
+    await cart.populate([
+      {
+        path: "items.product",
+        select: "name price discountPrice images stock",
+      },
+      {
+        path: "items.shop",
+        select: "name slug orderMethod",
+      },
+    ]);
 
     res.status(200).json({
       status: "success",

@@ -42,7 +42,9 @@ const createOrder = async (req: any, res: Response, next: NextFunction) => {
       return next(new appError("Cart is empty or not found", 400));
     }
 
-    const productIds = cart.items.map((item: any) => item.product);
+    const productIds = cart.items.map((item: any) =>
+      item.product?._id || item.product
+    );
     const products = await productModel
       .find({ _id: { $in: productIds } })
       .session(session);
@@ -51,7 +53,10 @@ const createOrder = async (req: any, res: Response, next: NextFunction) => {
 
     const enrichedItems: any[] = [];
     for (const item of cart.items) {
-      const product = productMap.get(item.product.toString());
+      const prodId = item.product?._id
+        ? item.product._id.toString()
+        : item.product?.toString();
+      const product = productMap.get(prodId);
 
       if (!product) {
         await session.abortTransaction();
@@ -87,9 +92,11 @@ const createOrder = async (req: any, res: Response, next: NextFunction) => {
 
       enrichedItems.push({
         ...(typeof (item as any).toObject === "function" ? (item as any).toObject() : item),
+        product: product._id,
         quantity: itemQuantity,
         shop: shopId.toString(),
         price: productPrice,
+        options: item.options || [],
       });
     }
 

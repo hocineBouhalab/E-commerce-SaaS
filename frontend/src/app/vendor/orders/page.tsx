@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingCart, Clock, Truck, CheckCircle2, XCircle, Box, Filter, Search, Eye, ChevronDown, AlertCircle } from "lucide-react";
 import { useShopSocket } from "@/hooks/useSocket";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { formatImageUrl } from "@/lib/imageHelper";
 
 const STATUS_OPTIONS = [
   { value: "pending", label: "قيد الانتظار", icon: <Clock className="w-4 h-4" />, color: "amber" },
@@ -205,7 +206,7 @@ export default function ShopOrdersPage() {
                               <div key={item._id || idx} className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
                                 <div className="w-12 h-12 bg-white rounded-lg overflow-hidden shrink-0 border border-slate-200 relative">
                                   {item.product?.images?.[0] ? (
-                                    <Image src={`/${item.product.images[0]}`} alt={item.product.name} fill className="object-cover" />
+                                    <Image src={formatImageUrl(item.product.images[0])} alt={item.product?.name || "منتج"} fill className="object-cover" />
                                   ) : (
                                     <div className="w-full h-full flex items-center justify-center text-[10px] text-slate-400 font-bold">صورة</div>
                                   )}

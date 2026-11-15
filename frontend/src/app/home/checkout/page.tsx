@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import cartService from "@/services/cartService";
 import orderService from "@/services/orderService";
+import { formatImageUrl } from "@/lib/imageHelper";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MapPin,
@@ -46,7 +47,7 @@ export default function CheckoutPage() {
         let allowedMethods = ["COD", "CARD"]; // نبدأ بافتراض أن كلاهما متاح
 
         cartData.items.forEach((item: any) => {
-          const shopMethod = item.product?.shop?.orderMethod || "BOTH";
+          const shopMethod = item.shop?.orderMethod || item.product?.shop?.orderMethod || "BOTH";
 
           if (shopMethod === "COD") {
             // إذا كان هذا المتجر يقبل كاش فقط، نحذف خيار البطاقة من المتاح
@@ -493,9 +494,9 @@ export default function CheckoutPage() {
                     <div className="w-12 h-12 bg-slate-900 rounded-lg overflow-hidden shrink-0 border border-white/5">
                       {item.product?.images?.[0] && (
                         <img
-                          src={`/${item.product.images[0]}`}
+                          src={formatImageUrl(item.product.images[0])}
                           className="w-full h-full object-cover"
-                          alt=""
+                          alt={item.product?.name || ""}
                         />
                       )}
                     </div>

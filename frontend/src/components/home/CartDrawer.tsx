@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { X, ShoppingCart, Plus, Minus, CreditCard } from "lucide-react";
+import { formatImageUrl } from "@/lib/imageHelper";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -70,33 +71,41 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           ) : (
             <div className="space-y-5">
               {cart.map((item: any) => {
-                const product = item.product || {};
-                const image = product.images?.[0] || product.image || "/placeholder.png";
+                const product =
+                  typeof item.product === "object" && item.product !== null
+                    ? item.product
+                    : {};
+                const image = formatImageUrl(product.images?.[0] || product.image);
+                const productId =
+                  product._id ||
+                  product.id ||
+                  (typeof item.product === "string" ? item.product : undefined);
 
                 return (
                   <div
-                    key={item._id || product._id || product.id}
+                    key={item._id || productId || Math.random()}
                     className="flex gap-4 border-b pb-5"
                   >
                     <img
                       src={image}
-                      alt={product.name}
+                      alt={product.name || "منتج"}
                       className="h-24 w-24 rounded-xl object-cover bg-slate-50 border"
                     />
 
                     <div className="min-w-0 flex-1">
                       <h3 className="line-clamp-2 text-sm font-bold text-slate-800">
-                        {product.name}
+                        {product.name || "منتج في السلة"}
                       </h3>
 
                       <b className="mt-2 block text-emerald-700">
-                        {((product.discountPrice || product.price || 0)).toLocaleString()} ر.س
+                        {((product.discountPrice || product.price || item.price || 0)).toLocaleString()} د.ج
                       </b>
 
                       <div className="mt-3 flex items-center gap-2">
                         <button
-                          onClick={() => onChangeQuantity("decrease", product._id || product.id)}
-                          className="rounded-lg border p-1 text-slate-600 hover:bg-slate-50 transition"
+                          disabled={!productId}
+                          onClick={() => productId && onChangeQuantity("decrease", productId)}
+                          className="rounded-lg border p-1 text-slate-600 hover:bg-slate-50 transition disabled:opacity-40"
                           aria-label="تقليل الكمية"
                         >
                           <Minus size={14} />
@@ -107,8 +116,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         </span>
 
                         <button
-                          onClick={() => onChangeQuantity("increase", product._id || product.id)}
-                          className="rounded-lg border p-1 text-slate-600 hover:bg-slate-50 transition"
+                          disabled={!productId}
+                          onClick={() => productId && onChangeQuantity("increase", productId)}
+                          className="rounded-lg border p-1 text-slate-600 hover:bg-slate-50 transition disabled:opacity-40"
                           aria-label="زيادة الكمية"
                         >
                           <Plus size={14} />
@@ -128,12 +138,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <div className="flex justify-between items-center">
               <span className="text-sm text-slate-500">الإجمالي الكلي</span>
               <b className="text-xl text-emerald-700">
-                {cartTotal.toLocaleString()} ر.س
+                {cartTotal.toLocaleString()} د.ج
               </b>
             </div>
 
             <Link
-              href="/checkout"
+              href="/home/checkout"
               onClick={onClose}
               className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-4 text-sm font-bold text-white shadow-lg shadow-emerald-700/20 transition hover:bg-emerald-800"
             >

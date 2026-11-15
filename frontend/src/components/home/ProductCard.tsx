@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Heart, ShoppingCart, Star } from "lucide-react";
 import { IProduct } from "@/interfaces/IProduct";
+import { formatImageUrl } from "@/lib/imageHelper";
 
 interface ProductCardProps {
   product: IProduct;
@@ -30,9 +31,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <Heart
             size={17}
             className={
-              isFavorite
-                ? "fill-current text-rose-500"
-                : "text-slate-500"
+              isFavorite ? "fill-current text-rose-500" : "text-slate-500"
             }
           />
         </button>
@@ -46,10 +45,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       )}
 
       {/* Image with Link */}
-      <Link href={`/shop/${(product as any).shop?.slug || (product as any).shop}/${product._id}`}>
+      <Link
+        href={`/shop/${(product as any).shop?.slug || (product as any).shop}/${product._id}`}
+      >
         <div className="overflow-hidden rounded-xl bg-slate-50 cursor-pointer">
           <img
-            src={product.images?.[0] || "/placeholder.png"}
+            src={formatImageUrl(product.images?.[0])}
             alt={product.name}
             className="h-48 w-full object-cover transition duration-500 group-hover:scale-105"
           />
@@ -62,7 +63,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {product.category}
         </span>
 
-        <Link href={`/shop/${(product as any).shop?.slug || (product as any).shop}/${product._id}`}>
+        <Link
+          href={`/shop/${(product as any).shop?.slug || (product as any).shop}/${product._id}`}
+        >
           <h3 className="mt-1 min-h-[44px] text-sm font-bold leading-5 hover:text-emerald-700 transition">
             {product.name}
           </h3>
@@ -72,18 +75,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="mt-2 flex items-center gap-1 text-xs">
           <Star size={13} className="fill-amber-400 text-amber-400" />
           <b>{product.rating?.toFixed(2) || "5.0"}</b>
-          <span className="text-slate-400">({product.reviews?.length || 0})</span>
+          <span className="text-slate-400">
+            ({product.reviews?.length || 0})
+          </span>
         </div>
 
         {/* Price & Action */}
         <div className="mt-3 flex items-end justify-between gap-2">
           <div>
             <b className="text-lg font-black text-emerald-700">
-              {product.price.toLocaleString()} ر.س
+              {product.price.toLocaleString()} د.ج
             </b>
             {product.discountPrice && (
               <del className="mr-2 text-xs text-slate-400">
-                {product.discountPrice.toLocaleString()} ر.س
+                {product.discountPrice.toLocaleString()} د.ج
               </del>
             )}
           </div>
@@ -117,4 +122,3 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 };
 
 export default ProductCard;
-

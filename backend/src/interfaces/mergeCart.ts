@@ -4,23 +4,34 @@ import { Types } from "mongoose";
 
 const mergeCart = async (sessionId: string, userId: Types.ObjectId) => {
   try {
+    if (!sessionId || !userId) return;
+
     const userCart = await cartModel.findOne({ user: userId });
     const guestCart = await cartModel.findOne({ sessionId });
 
-    if (!guestCart) {
-      return; // No guest cart to merge, exit early
+    if (!guestCart || !guestCart.items || guestCart.items.length === 0) {
+      return;
     }
+
     if (!userCart) {
-      guestCart.user = userId as any;
-      guestCart.sessionId = undefined;
-      await guestCart.save();
+      await cartModel.updateOne(
+        { _id: guestCart._id },
+        { $set: { user: userId }, $unset: { sessionId: 1 } },
+      );
       return;
     }
 
     guestCart.items.forEach((item: any) => {
-      const existingItem = userCart.items.findIndex(
-        (userItem) => userItem.product.toString() === item.product.toString(),
-      );
+      const guestProdId = item.product?._id
+        ? item.product._id.toString()
+        : item.product?.toString();
+
+      const existingItem = userCart.items.findIndex((userItem) => {
+        const userProdId = userItem.product?._id
+          ? userItem.product._id.toString()
+          : userItem.product?.toString();
+        return userProdId === guestProdId;
+      });
 
       if (existingItem > -1) {
         userCart.items[existingItem].quantity += item.quantity;
@@ -34,18 +45,16 @@ const mergeCart = async (sessionId: string, userId: Types.ObjectId) => {
     userCart.totalPrice = userCart.items.reduce(
       (total, item: any) =>
         total +
-        (item.product.discountPrice || item.product.price) * item.quantity,
+        (item.product?.discountPrice || item.product?.price || item.price || 0) *
+          item.quantity,
       0,
     );
 
     await userCart.save();
     await cartModel.deleteOne({ _id: guestCart._id });
   } catch (error: any) {
-    console.error("❌ Cart Merge Error:", error);
-    throw new appError(
-      error.message || "Error occurred while merging cart",
-      500,
-    );
+    // Log without throwing so login/register flows are never interrupted
+    console.error("Cart Merge Warning:", error.message);
   }
 };
 

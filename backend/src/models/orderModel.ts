@@ -36,6 +36,10 @@ const orderSchema = new Schema<IOrder>(
           type: Number,
           required: true,
         },
+        options: {
+          type: Schema.Types.Mixed,
+          default: [],
+        },
       },
     ],
     shippingAddress: {

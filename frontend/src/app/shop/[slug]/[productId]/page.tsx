@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, useEffect } from "react";
+import { formatImageUrl } from "@/lib/imageHelper";
 import {
   ArrowRight,
   BadgeCheck,
@@ -78,6 +79,7 @@ function ProductPage() {
   const [sellerInfo, setSellerInfo] = useState<Shop>();
   const [selectedOptions, setSelectedOptions] = useState<ProductOption[]>([{ name: "", values: [""] }]);
 
+  const [cartSuccess, setCartSuccess] = useState(false);
   const [reviewForm, setReviewForm] = useState({ name: "", comment: "", rating: 5 });
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [reviewSuccess, setReviewSuccess] = useState(false);
@@ -154,15 +156,17 @@ function ProductPage() {
   const handleOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError(null);
     try {
-      const response = await cartService.addToCart(productId as string, qty, selectedOptions);
-      setSellerInfo(response);
+      await cartService.addToCart(productId as string, qty, selectedOptions);
+      setCartSuccess(true);
+      setTimeout(() => setCartSuccess(false), 3500);
     } catch (error: Error | any) {
-      setError(error.message || "failed to get shop");
+      setError(error.message || "failed to add to cart");
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   const handleSelectOption = (optionName: string, selectedValue: string) => {
     setSelectedOptions((prevOptions) => {
@@ -244,7 +248,7 @@ function ProductPage() {
           <div className="bg-white rounded-3xl border border-slate-200 shadow-sm relative aspect-4/3 overflow-hidden p-2">
             <div className="h-full w-full rounded-2xl overflow-hidden bg-slate-100 flex items-center justify-center">
               <img
-                src={product?.images?.[activeImage]}
+                src={formatImageUrl(product?.images?.[activeImage])}
                 alt={`${product?.name} — صورة`}
                 className="h-full w-full object-cover"
               />
@@ -270,8 +274,8 @@ function ProductPage() {
                   }`}
               >
                 <img
-                  src={img}
-                  alt={`${product.name} مصغّرة ${i + 1}`}
+                  src={formatImageUrl(img)}
+                  alt={`${product?.name} مصغّرة ${i + 1}`}
                   loading="lazy"
                   className="h-full w-full object-cover"
                 />
@@ -410,6 +414,13 @@ function ProductPage() {
               </span>
             </div>
           </div>
+
+          {cartSuccess && (
+            <div className="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold flex items-center gap-2">
+              <Check className="h-4 w-4 text-emerald-600" />
+              تمت إضافة المنتج إلى السلة بنجاح!
+            </div>
+          )}
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button

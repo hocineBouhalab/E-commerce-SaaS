@@ -8,6 +8,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trash2, ArrowRight, ShieldCheck, CreditCard, Sparkles, Plus, Minus, ShoppingCart, Tag } from "lucide-react";
+import { formatImageUrl } from "@/lib/imageHelper";
 
 export default function CartPage() {
   const [cart, setCart] = useState<ICart | null>(null);
@@ -134,9 +135,9 @@ export default function CartPage() {
                       key={product._id}
                       className={`glass-card p-4 rounded-3xl flex flex-col sm:flex-row items-center gap-6 border transition-all duration-300 ${isBusy ? "border-primary/50 bg-primary/5 opacity-80" : "border-white/5 hover:border-emerald-500/30 hover:shadow-[0_0_30px_rgba(16,185,129,0.1)] hover:-translate-y-1"}`}
                     >
-                      <Link href={`/shop/vendor/${product._id}`} className="relative h-32 w-32 shrink-0 rounded-2xl bg-slate-900 overflow-hidden border border-white/5 block group/img">
+                      <Link href={`/shop/${(product.shop as any)?.slug || (product.shop as any)?._id || 'store'}/${product._id}`} className="relative h-32 w-32 shrink-0 rounded-2xl bg-slate-900 overflow-hidden border border-white/5 block group/img">
                         {product.images?.[0] ? (
-                          <Image src={`/${product.images[0]}`} alt={product.name} fill className="object-cover transition-transform duration-500 group-hover/img:scale-110" />
+                          <Image src={formatImageUrl(product.images[0])} alt={product.name || "منتج"} fill className="object-cover transition-transform duration-500 group-hover/img:scale-110" />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center text-xs text-slate-600 font-bold">صورة</div>
                         )}
@@ -145,7 +146,7 @@ export default function CartPage() {
                       <div className="flex-1 w-full flex flex-col justify-between h-full py-2">
                         <div className="flex justify-between items-start gap-4">
                           <div>
-                            <Link href={`/shop/vendor/${product._id}`}>
+                            <Link href={`/shop/${(product.shop as any)?.slug || (product.shop as any)?._id || 'store'}/${product._id}`}>
                               <h3 className="font-bold text-lg text-white hover:text-primary transition-colors line-clamp-1">{product.name}</h3>
                             </Link>
                             <p className="text-sm text-slate-400 mt-1">البائع: <span className="font-semibold text-emerald-400">{(product.shop as any)?.name || 'متجر'}</span></p>

@@ -9,6 +9,7 @@ import { motion } from "framer-motion";
 import { Package, Clock, Truck, CheckCircle2, XCircle, ArrowRight, MapPin, Map, Box } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useUserSocket } from "@/hooks/useSocket";
+import { formatImageUrl } from "@/lib/imageHelper";
 
 export default function CustomerOrdersPage() {
   const { user } = useAuthStore();
@@ -177,7 +178,7 @@ export default function CustomerOrdersPage() {
                           <div key={item._id || itemIdx} className="flex items-center gap-4 bg-slate-900/50 p-3 rounded-2xl border border-white/5">
                             <div className="w-16 h-16 bg-slate-900 rounded-xl overflow-hidden shrink-0 border border-white/5 relative">
                               {item.product?.images?.[0] ? (
-                                <Image src={`/${item.product.images[0]}`} alt={item.product.name} fill className="object-cover" />
+                                <Image src={formatImageUrl(item.product.images[0])} alt={item.product?.name || "منتج"} fill className="object-cover" />
                               ) : (
                                 <div className="flex h-full items-center justify-center text-[10px] text-slate-600 font-bold">صورة</div>
                               )}

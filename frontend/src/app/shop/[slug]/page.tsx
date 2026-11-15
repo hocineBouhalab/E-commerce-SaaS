@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { formatImageUrl } from "@/lib/imageHelper";
 import {
   BadgeCheck,
   Clock,
@@ -342,7 +343,7 @@ function SellerStorefront() {
               >
                 <div className="relative aspect-4/3 overflow-hidden bg-slate-100">
                   <img
-                    src={product.images[0]}
+                    src={formatImageUrl(product.images?.[0])}
                     alt={product.name}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

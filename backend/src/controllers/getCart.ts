@@ -61,7 +61,8 @@ const removeFromCart = async (req: any, res: Response, next: NextFunction) => {
       .populate({
         path: "items.product",
         select: "name price discountPrice images stock",
-      });
+      })
+      .populate("items.shop", "name slug orderMethod");
 
     if (!cart) {
       return next(new appError("Cart not found", 404));
@@ -80,6 +81,17 @@ const removeFromCart = async (req: any, res: Response, next: NextFunction) => {
 
     cart.totalPrice = finalPrice;
     await cart.save();
+
+    await cart.populate([
+      {
+        path: "items.product",
+        select: "name price discountPrice images stock",
+      },
+      {
+        path: "items.shop",
+        select: "name slug orderMethod",
+      },
+    ]);
 
     res.status(200).json({
       status: "success",
@@ -111,8 +123,8 @@ const updateCartItemQuantity = async (
 
     const cart = await cartModel.findOne(query).populate({
       path: "items.product",
-      select: "price discountPrice stock",
-    });
+      select: "name price discountPrice images stock",
+    }).populate("items.shop", "name slug orderMethod");
 
     if (!cart) {
       return next(new appError("Cart not found", 404));
@@ -152,6 +164,17 @@ const updateCartItemQuantity = async (
 
     cart.totalPrice = finalPrice;
     await cart.save();
+
+    await cart.populate([
+      {
+        path: "items.product",
+        select: "name price discountPrice images stock",
+      },
+      {
+        path: "items.shop",
+        select: "name slug orderMethod",
+      },
+    ]);
 
     res.status(200).json({
       status: "success",
