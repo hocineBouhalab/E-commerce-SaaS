@@ -7,6 +7,7 @@ import adminService from "@/services/adminService";
 import { Shop, ShopStatus } from "@/interfaces/IProduct";
 import { motion } from "framer-motion";
 import { Store, CheckCircle2, Clock, XCircle, AlertTriangle, Eye, ArrowUpRight, Search, Filter } from "lucide-react";
+import { formatImageUrl } from "@/lib/imageHelper";
 
 export default function AdminStoresPage() {
   const [stores, setStores] = useState<Shop[]>([]);
@@ -214,7 +215,7 @@ export default function AdminStoresPage() {
                 {/* Store Logo */}
                 <div className="relative w-14 h-14 shrink-0 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden group-hover:scale-110 transition-transform duration-300">
                   {store?.settings?.branding?.logo ? (
-                    <Image src={`/${store.settings.branding.logo}`} alt={store.name} fill className="object-cover" />
+                    <Image src={formatImageUrl(store.settings.branding.logo)} alt={store.name} fill className="object-cover" />
                   ) : (
                     <div className="flex h-full items-center justify-center text-xl font-black text-slate-400 group-hover:text-emerald-600 transition-colors">
                       {store.name?.charAt(0)}

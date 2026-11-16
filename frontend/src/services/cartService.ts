@@ -33,6 +33,7 @@ const cartService = {
       throw new Error(error.response?.data?.message || "failed to get cart");
     }
   },
+
   getCartLength: async () => {
     try {
       const response = await api.get("/cart");
@@ -58,7 +59,16 @@ const cartService = {
     } catch (error: Error | any) {
       throw new Error(error.response?.data?.message || "failed to remove cart item");
     }
-  }
+  },
+
+  clearCart: async () => {
+    try {
+      const response = await api.delete("/cart/clear");
+      return normalizeCartResponse(response.data);
+    } catch (error: Error | any) {
+      throw new Error(error.response?.data?.message || "failed to clear cart");
+    }
+  },
 };
 
 export default cartService;

@@ -208,6 +208,30 @@ export default function HomePage() {
     }
   };
 
+  const handleRemoveCartItem = async (productId: string) => {
+    try {
+      setCart((current) =>
+        normalizeCartItems(
+          current.filter((item) => {
+            const id =
+              item.product?._id ||
+              item.product?.id ||
+              (typeof item.product === "string" ? item.product : item?._id);
+            return id !== productId;
+          })
+        )
+      );
+
+      const response = await cartService.removeCartItem(productId);
+      if (response?.items) {
+        setCart(normalizeCartItems(response.items));
+      }
+    } catch (err: any) {
+      console.error("Failed to remove cart item:", err);
+      await fetchCart();
+    }
+  };
+
   const cartCount = Array.isArray(cart)
     ? cart.reduce((total: number, item: any) => total + (item.quantity || 1), 0)
     : 0;
@@ -402,6 +426,7 @@ export default function HomePage() {
         cartCount={cartCount}
         cartTotal={cartTotal}
         onChangeQuantity={handleChangeQuantity}
+        onRemoveItem={handleRemoveCartItem}
       />
     </main>
   );

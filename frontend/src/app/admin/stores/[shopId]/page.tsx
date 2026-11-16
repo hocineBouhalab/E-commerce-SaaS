@@ -8,6 +8,7 @@ import { Shop } from "@/interfaces/IProduct";
 import { ShopStatus } from "@/interfaces/IProduct";
 import { motion } from "framer-motion";
 import { ArrowRight, Store, User, Mail, Phone, Calendar, Shield, CheckCircle2, XCircle, Clock, AlertTriangle, FileText, Save } from "lucide-react";
+import { formatImageUrl } from "@/lib/imageHelper";
 
 export default function AdminStoreDetailsPage({ params }: { params: Promise<{ shopId: string }> }) {
   const resolvedParams = use(params);
@@ -132,7 +133,7 @@ export default function AdminStoreDetailsPage({ params }: { params: Promise<{ sh
             <div className="flex items-center gap-5 mb-8 pb-6 border-b border-slate-100">
               <div className="relative w-20 h-20 shrink-0 rounded-2xl border-2 border-slate-200 bg-white overflow-hidden shadow-sm">
                 {store?.settings.branding.logo ? (
-                  <Image src={`/${store.settings.branding.logo}`} alt={store.name} fill className="object-cover" />
+                  <Image src={formatImageUrl(store.settings.branding.logo)} alt={store.name} fill className="object-cover" />
                 ) : (
                   <div className="flex h-full items-center justify-center text-3xl font-black text-slate-400">{store?.name?.charAt(0)}</div>
                 )}

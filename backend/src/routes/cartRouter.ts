@@ -4,6 +4,7 @@ import {
   getCart,
   removeFromCart,
   updateCartItemQuantity,
+  clearCart,
 } from "../controllers/getCart";
 import asyncWrapper from "../utils/asyncWrapper";
 import optionalProtect from "../middlewares/optionalProtect";
@@ -28,18 +29,28 @@ router.post(
   validate({ body: addToCartSchema }),
   asyncWrapper(addToCart),
 );
+
 router.get(
   "/",
   optionalProtect,
   authorizedRoles(...ALL_ROLES),
   asyncWrapper(getCart),
 );
+
+router.delete(
+  "/clear",
+  optionalProtect,
+  authorizedRoles(...ALL_ROLES),
+  asyncWrapper(clearCart),
+);
+
 router.delete(
   "/delete/:id",
   optionalProtect,
   authorizedRoles(...ALL_ROLES),
   asyncWrapper(removeFromCart),
 );
+
 router.patch(
   "/update",
   optionalProtect,

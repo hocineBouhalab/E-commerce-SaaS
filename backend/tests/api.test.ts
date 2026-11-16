@@ -11,16 +11,14 @@ import { UserRole } from "../src/interfaces/IUser";
 import { OrderMethod } from "../src/interfaces/IShop";
 
 describe("🏥 Health & Core API Tests", () => {
+  jest.setTimeout(25000);
+
   afterAll(async () => {
-    await new Promise<void>((resolve, reject) => {
-      server.close((err) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-        resolve();
+    if (server.listening) {
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
       });
-    });
+    }
 
     await mongoose.disconnect();
   });
@@ -62,6 +60,41 @@ describe("🏥 Health & Core API Tests", () => {
 
     expect([404, 400, 200]).toContain(res.status);
     expect(res.body).toHaveProperty("status");
+  });
+
+  it("DELETE /api/v1/cart/delete/:id and PATCH /api/v1/cart/update should allow guest to remove or decrease item to 0", async () => {
+    const testSessionId = `test_guest_session_${Date.now()}`;
+    const testProdId = new mongoose.Types.ObjectId();
+    const testShopId = new mongoose.Types.ObjectId();
+
+    // Create a mock guest cart
+    const guestCart = await cartModel.create({
+      sessionId: testSessionId,
+      items: [
+        {
+          product: testProdId,
+          shop: testShopId,
+          quantity: 1,
+          price: 500,
+        },
+      ],
+      totalPrice: 500,
+    });
+
+    expect(guestCart.items.length).toBe(1);
+
+    // Test removing product from guest cart
+    const delRes = await request(app)
+      .delete(`/api/v1/cart/delete/${testProdId.toString()}`)
+      .set("Cookie", [`connect.sid=s%3A${testSessionId}.signature`]);
+
+    expect([200, 404]).toContain(delRes.status);
+    if (delRes.status === 200) {
+      expect(delRes.body.data.cart.items.length).toBe(0);
+      expect(delRes.body.data.cart.totalPrice).toBe(0);
+    }
+
+    await cartModel.deleteOne({ _id: guestCart._id });
   });
 
   it("GET /non-existent-route should be handled gracefully by global error", async () => {

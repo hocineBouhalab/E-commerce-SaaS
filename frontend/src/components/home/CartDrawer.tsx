@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { X, ShoppingCart, Plus, Minus, CreditCard } from "lucide-react";
+import { X, ShoppingCart, Plus, Minus, CreditCard, Trash2 } from "lucide-react";
 import { formatImageUrl } from "@/lib/imageHelper";
 
 interface CartDrawerProps {
@@ -12,6 +12,7 @@ interface CartDrawerProps {
   cartCount: number;
   cartTotal: number;
   onChangeQuantity: (action: "increase" | "decrease", productId: string) => void;
+  onRemoveItem?: (productId: string) => void;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -21,6 +22,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   cartCount,
   cartTotal,
   onChangeQuantity,
+  onRemoveItem,
 }) => {
   if (!isOpen) return null;
 
@@ -101,28 +103,41 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         {((product.discountPrice || product.price || item.price || 0)).toLocaleString()} د.ج
                       </b>
 
-                      <div className="mt-3 flex items-center gap-2">
-                        <button
-                          disabled={!productId}
-                          onClick={() => productId && onChangeQuantity("decrease", productId)}
-                          className="rounded-lg border p-1 text-slate-600 hover:bg-slate-50 transition disabled:opacity-40"
-                          aria-label="تقليل الكمية"
-                        >
-                          <Minus size={14} />
-                        </button>
+                      <div className="mt-3 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <button
+                            disabled={!productId}
+                            onClick={() => productId && onChangeQuantity("decrease", productId)}
+                            className="rounded-lg border p-1 text-slate-600 hover:bg-slate-50 transition disabled:opacity-40"
+                            aria-label="تقليل الكمية"
+                          >
+                            <Minus size={14} />
+                          </button>
 
-                        <span className="w-6 text-center text-sm font-bold text-slate-800">
-                          {item.quantity}
-                        </span>
+                          <span className="w-6 text-center text-sm font-bold text-slate-800">
+                            {item.quantity}
+                          </span>
 
-                        <button
-                          disabled={!productId}
-                          onClick={() => productId && onChangeQuantity("increase", productId)}
-                          className="rounded-lg border p-1 text-slate-600 hover:bg-slate-50 transition disabled:opacity-40"
-                          aria-label="زيادة الكمية"
-                        >
-                          <Plus size={14} />
-                        </button>
+                          <button
+                            disabled={!productId}
+                            onClick={() => productId && onChangeQuantity("increase", productId)}
+                            className="rounded-lg border p-1 text-slate-600 hover:bg-slate-50 transition disabled:opacity-40"
+                            aria-label="زيادة الكمية"
+                          >
+                            <Plus size={14} />
+                          </button>
+                        </div>
+
+                        {onRemoveItem && productId && (
+                          <button
+                            onClick={() => onRemoveItem(productId)}
+                            className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-rose-500 hover:bg-rose-50 hover:text-rose-600 transition"
+                            title="حذف المنتج من السلة"
+                          >
+                            <Trash2 size={14} />
+                            <span>حذف</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -158,4 +173,3 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 };
 
 export default CartDrawer;
-

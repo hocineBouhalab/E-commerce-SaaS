@@ -126,9 +126,11 @@ mongoose
   .connect(dbURI)
   .then(() => {
     logger.info("🟢 Connected to MongoDB database successfully");
-    server.listen(port, () => {
-      logger.info(`🚀 Server running on port ${port} [${process.env.NODE_ENV || "development"}]`);
-    });
+    if (process.env.NODE_ENV !== "test") {
+      server.listen(port, () => {
+        logger.info(`🚀 Server running on port ${port} [${process.env.NODE_ENV || "development"}]`);
+      });
+    }
   })
   .catch((err) => {
     logger.error("🔴 MongoDB Connection Error:", err);
