@@ -8,6 +8,8 @@ import {
   totalOrders,
   getPlatformStats,
   getBestSellers,
+  getAllUsers,
+  getAllOrders,
 } from "../controllers/admin";
 import { UserRole } from "../interfaces/IUser";
 import authorizedRoles from "../middlewares/authorizedRoles";
@@ -23,6 +25,8 @@ router.get("/shops", asyncWrapper(getAllShops));
 router.get("/shops/:shopId", asyncWrapper(getShopDetails));
 router.patch("/shops/:shopId/status", asyncWrapper(updateShopsStatus));
 router.get("/users", asyncWrapper(totalUsers));
+router.get("/users-list", asyncWrapper(getAllUsers));
 router.get("/orders", asyncWrapper(totalOrders));
+router.get("/orders-list", asyncWrapper(getAllOrders));
 
 export default router;

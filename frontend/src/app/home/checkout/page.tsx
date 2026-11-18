@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useAuthStore } from "@/stores/useAuthStore";
 import cartService from "@/services/cartService";
 import orderService from "@/services/orderService";
 import { formatImageUrl } from "@/lib/imageHelper";
@@ -27,6 +28,7 @@ import {
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const { user } = useAuthStore();
   const [cart, setCart] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -124,6 +126,12 @@ export default function CheckoutPage() {
   };
 
   const handleSubmitOrder = async () => {
+    if (!user) {
+      setError("يرجى تسجيل الدخول أو إنشاء حساب لإتمام طلبك ومتابعة شحنته");
+      router.push("/login?redirect=/home/checkout");
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
     try {
@@ -173,6 +181,39 @@ export default function CheckoutPage() {
             دفع آمن ومشفّر 256-bit
           </div>
         </div>
+
+        {/* Guest Warning / Login Prompt */}
+        {!user && (
+          <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0 text-amber-700">
+                <User className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="font-bold text-sm text-slate-900">
+                  أنت تتسوق كزائر غير مسجل
+                </p>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  سجّل الدخول لتأكيد الطلب وتتبع الشحنة بنقرة واحدة وحفظ سلتك بأمان.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+              <Link
+                href="/login?redirect=/home/checkout"
+                className="flex-1 sm:flex-none px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition shadow-xs text-center"
+              >
+                تسجيل الدخول
+              </Link>
+              <Link
+                href="/register?redirect=/home/checkout"
+                className="flex-1 sm:flex-none px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition text-center"
+              >
+                حساب جديد
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Wizard Stepper Header */}
         <div className="mb-10 text-center">

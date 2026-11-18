@@ -204,6 +204,88 @@ const getBestSellers = async (req: any, res: Response, next: NextFunction) => {
   }
 };
 
+const getAllUsers = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 20;
+    const skip = (page - 1) * limit;
+    const role = req.query.role as string;
+    const search = req.query.search as string;
+
+    const filter: any = {};
+    if (role) filter.role = role;
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
+        { phone: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    const users = await userModel
+      .find(filter)
+      .select("-password -refreshToken")
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 });
+
+    const total = await userModel.countDocuments(filter);
+
+    res.status(200).json({
+      status: "success",
+      results: users.length,
+      data: {
+        users,
+        pagination: {
+          total,
+          page,
+          pages: Math.ceil(total / limit),
+        },
+      },
+    });
+  } catch (error: Error | any) {
+    next(error);
+  }
+};
+
+const getAllOrders = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 20;
+    const skip = (page - 1) * limit;
+    const status = req.query.status as string;
+
+    const filter: any = {};
+    if (status) filter.status = status;
+
+    const orders = await orderModel
+      .find(filter)
+      .populate("user", "name email phone")
+      .populate("shop", "name slug")
+      .populate("items.product", "name price images")
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 });
+
+    const total = await orderModel.countDocuments(filter);
+
+    res.status(200).json({
+      status: "success",
+      results: orders.length,
+      data: {
+        orders,
+        pagination: {
+          total,
+          page,
+          pages: Math.ceil(total / limit),
+        },
+      },
+    });
+  } catch (error: Error | any) {
+    next(error);
+  }
+};
+
 export {
   updateShopsStatus,
   getAllShops,
@@ -212,4 +294,6 @@ export {
   totalOrders,
   getPlatformStats,
   getBestSellers,
+  getAllUsers,
+  getAllOrders,
 };

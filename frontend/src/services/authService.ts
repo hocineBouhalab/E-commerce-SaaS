@@ -70,6 +70,30 @@ const authService = {
       throw new Error(message);
     }
   },
+
+  updateMe: async (userData: { name?: string; phone?: string }): Promise<User> => {
+    try {
+      const response = await api.patch("/auth/update-me", userData);
+      return response.data.data.user;
+    } catch (error: any) {
+      throw new Error(
+        error?.response?.data?.message || "فشل في تحديث بيانات الملف الشخصي"
+      );
+    }
+  },
+
+  updatePassword: async (passwords: {
+    currentPassword: string;
+    newPassword: string;
+  }): Promise<void> => {
+    try {
+      await api.patch("/auth/update-password", passwords);
+    } catch (error: any) {
+      throw new Error(
+        error?.response?.data?.message || "فشل في تغيير كلمة المرور"
+      );
+    }
+  },
 };
 
 export default authService;

@@ -7,6 +7,7 @@ import orderModel from "../models/orderModel";
 import { OrderStatus } from "../interfaces/ICart";
 import slugify from "slugify";
 import { ShopStatus } from "../interfaces/IShop";
+import { UserRole } from "../interfaces/IUser";
 
 const createShop = async (req: any, res: Response, next: NextFunction) => {
   try {
@@ -319,6 +320,16 @@ const updateShopSettings = async (
     if (!shopId) {
       return next(new appError("Shop ID is required", 400));
     }
+
+    const user = req.user;
+    const isOwner = user?.shopId?.toString() === shopId.toString();
+    const isAdmin = user?.role === UserRole.ADMIN;
+    if (!isOwner && !isAdmin) {
+      return next(
+        new appError("You are not authorized to update this shop", 403),
+      );
+    }
+
     if (body.slug) {
       body.slug = slugify(body.slug, { lower: true, strict: true });
     }
@@ -392,15 +403,15 @@ const getProductReviews = async (
   try {
     const { shopId } = req.params;
 
-    const product = await productModel.findById(shopId);
-    if (!product) {
-      return next(new appError("Product not found", 404));
+    const shop = await shopModel.findById(shopId);
+    if (!shop) {
+      return next(new appError("Shop not found", 404));
     }
 
     res.status(200).json({
       status: "success",
       data: {
-        reviews: product.reviews,
+        reviews: shop.reviews || [],
       },
     });
   } catch (error: Error | any) {

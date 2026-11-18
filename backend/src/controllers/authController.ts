@@ -159,4 +159,60 @@ const getMe = async (req: any, res: Response, next: NextFunction) => {
   }
 };
 
-export { register, login, logout, getMe, createSendToken };
+const updateMe = async (req: any, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?.id || req.user?._id;
+    const { name, phone } = req.body;
+
+    if (!name && !phone) {
+      return next(new appError("Please provide name or phone to update", 400));
+    }
+
+    const updatedUser = await userModel.findByIdAndUpdate(
+      userId,
+      { ...(name && { name }), ...(phone && { phone }) },
+      { new: true, runValidators: true },
+    );
+
+    res.status(200).json({
+      status: "success",
+      message: "Profile updated successfully",
+      data: { user: updatedUser },
+    });
+  } catch (error: any) {
+    next(error);
+  }
+};
+
+const updatePassword = async (req: any, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?.id || req.user?._id;
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return next(
+        new appError("Please provide current and new password", 400),
+      );
+    }
+
+    if (newPassword.length < 8) {
+      return next(
+        new appError("Password must be at least 8 characters long", 400),
+      );
+    }
+
+    const user = await userModel.findById(userId).select("+password");
+    if (!user || !(await user.comparePassword(currentPassword))) {
+      return next(new appError("Current password is incorrect", 401));
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    await createSendToken(user, 200, res);
+  } catch (error: any) {
+    next(error);
+  }
+};
+
+export { register, login, logout, getMe, updateMe, updatePassword, createSendToken };

@@ -8,6 +8,7 @@ import mongoose from "mongoose";
 import cookieParser from "cookie-parser";
 import session from "express-session";
 import MongoStore from "connect-mongo";
+import appError from "./utils/appError";
 
 import globalError from "./middlewares/globalError";
 import { apiLimiter, authLimiter } from "./middlewares/rateLimiter";
@@ -116,7 +117,12 @@ app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/orders", orderRouter);
 app.use("/api/v1/messages", messagesRouter);
 
-// 10. Global Error Handler
+// 10. Handle Undefined Routes (404 Fallback)
+app.use((req, res, next) => {
+  next(new appError(`Can't find ${req.originalUrl} on this server!`, 404));
+});
+
+// 11. Global Error Handler
 app.use(globalError);
 
 // 11. Connect to Database & Start Server

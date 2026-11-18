@@ -302,11 +302,22 @@ const getOrderById = async (req: any, res: Response, next: NextFunction) => {
     }
 
     const order = await orderModel
-      .findOne({ _id: orderId, user: userId })
+      .findById(orderId)
       .populate("items.product", "name price images description category options");
 
     if (!order) {
       return next(new appError("Order not found", 404));
+    }
+
+    const isBuyer = order.user?.toString() === userId.toString();
+    const isShopOwner =
+      req.user?.shopId && order.shop?.toString() === req.user.shopId.toString();
+    const isAdmin = req.user?.role === UserRole.ADMIN;
+
+    if (!isBuyer && !isShopOwner && !isAdmin) {
+      return next(
+        new appError("You are not authorized to view this order", 403),
+      );
     }
 
     res.status(200).json({

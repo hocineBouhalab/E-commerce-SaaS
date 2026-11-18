@@ -20,20 +20,30 @@ const router = Router();
 router.post(
   "/create-order",
   protect,
-  authorizedRoles(UserRole.CLIENT),
+  authorizedRoles(
+    UserRole.CLIENT,
+    UserRole.VENDOR,
+    UserRole.MANAGER,
+    UserRole.ADMIN,
+  ),
   validate({ body: createOrderSchema }),
   createOrder,
 );
 router.get(
   "/user-orders",
   protect,
-  authorizedRoles(UserRole.CLIENT),
+  authorizedRoles(UserRole.CLIENT, UserRole.VENDOR, UserRole.ADMIN),
   getUserOrders,
 );
 router.get(
   "/order/:orderId",
   protect,
-  authorizedRoles(UserRole.CLIENT),
+  authorizedRoles(
+    UserRole.CLIENT,
+    UserRole.VENDOR,
+    UserRole.MANAGER,
+    UserRole.ADMIN,
+  ),
   getOrderById,
 );
 router.get(

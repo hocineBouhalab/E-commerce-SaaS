@@ -54,6 +54,24 @@ const adminService = {
       throw new Error(error.response?.data?.message || "failed to get total orders");
     }
   },
+
+  getUsersList: async (params?: { page?: number; limit?: number; role?: string; search?: string }) => {
+    try {
+      const response = await api.get("/admin/users-list", { params });
+      return response.data.data;
+    } catch (error: Error | any) {
+      throw new Error(error.response?.data?.message || "failed to get users list");
+    }
+  },
+
+  getOrdersList: async (params?: { page?: number; limit?: number; status?: string }) => {
+    try {
+      const response = await api.get("/admin/orders-list", { params });
+      return response.data.data;
+    } catch (error: Error | any) {
+      throw new Error(error.response?.data?.message || "failed to get orders list");
+    }
+  },
 };
 
 export default adminService;

@@ -24,11 +24,35 @@ export default function CartPage() {
   const [loading, setLoading] = useState(true);
   const [updatingItemId, setUpdatingItemId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedDiscount, setAppliedDiscount] = useState<number>(0);
+  const [couponError, setCouponError] = useState<string | null>(null);
   const pathname = usePathname();
 
   const showToast = (msg: string) => {
     setMessage(msg);
     setTimeout(() => setMessage(null), 3000);
+  };
+
+  const handleApplyCoupon = () => {
+    setCouponError(null);
+    const code = couponCode.trim().toUpperCase();
+    if (!code) return;
+
+    if (code === "WELCOME10" || code === "SAAS10" || code === "DZ2026") {
+      setAppliedDiscount(0.1);
+      showToast("🎉 تم تطبيق كود الخصم 10% بنجاح!");
+    } else {
+      setCouponError("رمز القسيمة غير صالح أو منتهي الصلاحية");
+      showToast("عذراً، هذا الرمز غير صالح");
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedDiscount(0);
+    setCouponCode("");
+    setCouponError(null);
+    showToast("تمت إزالة كود الخصم");
   };
 
   const fetchCart = async () => {
@@ -268,16 +292,50 @@ export default function CartPage() {
                     </span>
                   </div>
 
+                  {appliedDiscount > 0 && (
+                    <div className="flex justify-between text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-100 items-center">
+                      <div className="flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>خصم القسيمة ({appliedDiscount * 100}%)</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span>
+                          -{Math.round((cart?.totalPrice ?? 0) * appliedDiscount).toLocaleString()} د.ج
+                        </span>
+                        <button
+                          onClick={handleRemoveCoupon}
+                          className="text-slate-400 hover:text-rose-600 transition"
+                          title="إزالة الكود"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Coupon Input */}
-                  <div className="flex gap-2 pt-2">
-                    <input
-                      type="text"
-                      placeholder="رمز القسيمة أو الخصم"
-                      className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none focus:bg-white focus:border-emerald-600 transition"
-                    />
-                    <button className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition">
-                      تطبيق
-                    </button>
+                  <div className="space-y-1 pt-1">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="جرب كود: WELCOME10"
+                        value={couponCode}
+                        onChange={(e) => setCouponCode(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleApplyCoupon()}
+                        className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none focus:bg-white focus:border-emerald-600 transition uppercase"
+                      />
+                      <button
+                        onClick={handleApplyCoupon}
+                        className="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-xs"
+                      >
+                        تطبيق
+                      </button>
+                    </div>
+                    {couponError && (
+                      <p className="text-[11px] text-rose-600 font-medium px-1">
+                        {couponError}
+                      </p>
+                    )}
                   </div>
 
                   <div className="h-px bg-slate-100 my-4"></div>
@@ -285,7 +343,12 @@ export default function CartPage() {
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-bold text-slate-900">الإجمالي الكلي</span>
                     <span className="text-2xl font-black text-emerald-700">
-                      {(cart?.totalPrice ?? 0).toLocaleString()} د.ج
+                      {Math.max(
+                        0,
+                        (cart?.totalPrice ?? 0) -
+                          Math.round((cart?.totalPrice ?? 0) * appliedDiscount)
+                      ).toLocaleString()}{" "}
+                      د.ج
                     </span>
                   </div>
                 </div>

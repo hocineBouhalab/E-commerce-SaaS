@@ -101,7 +101,7 @@ function OrderSuccessContent() {
         {/* Actions */}
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
-            href="/home/orders"
+            href="/profile/orders"
             className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3.5 rounded-xl font-bold transition-all shadow-lg shadow-emerald-600/20 hover:scale-105"
           >
             <Package className="w-5 h-5" />

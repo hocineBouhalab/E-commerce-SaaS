@@ -36,6 +36,8 @@ export default function DashboardAdminPage() {
   const [totalUsers, setTotalUsers] = useState<number>(0);
   const [totalOrders, setTotalOrders] = useState<number>(0);
   const [totalStores, setTotalStores] = useState<number>(0);
+  const [recentOrders, setRecentOrders] = useState<any[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState<boolean>(true);
 
   const getTotalUsers = async () => {
     try {
@@ -67,10 +69,23 @@ export default function DashboardAdminPage() {
     }
   }
 
+  const getRecentOrders = async () => {
+    try {
+      setLoadingOrders(true);
+      const res = await adminService.getOrdersList({ limit: 5 });
+      setRecentOrders(res?.orders || []);
+    } catch (error) {
+      // silently ignore
+    } finally {
+      setLoadingOrders(false);
+    }
+  }
+
   useEffect(() => {
     getTotalUsers();
     getTotalOrders();
     getTotalStores();
+    getRecentOrders();
   }, []);
 
   const kpis = [
@@ -193,6 +208,74 @@ export default function DashboardAdminPage() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Recent Platform Orders */}
+      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
+              <ShoppingCart className="w-5 h-5 text-emerald-700" />
+              أحدث طلبات المنصة الحية
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">متابعة فورية لكافة العمليات الشرائية عبر المتاجر المختلفة</p>
+          </div>
+          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
+            {recentOrders.length} طلبات حديثة
+          </span>
+        </div>
+
+        {loadingOrders ? (
+          <div className="py-8 text-center text-xs font-bold text-slate-400 animate-pulse">
+            جاري جلب أحدث الطلبات...
+          </div>
+        ) : recentOrders.length === 0 ? (
+          <div className="py-8 text-center text-xs text-slate-400 font-medium">
+            لا توجد طلبات مسجلة حالياً
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-right text-xs">
+              <thead>
+                <tr className="text-slate-400 font-bold border-b border-slate-100 pb-2">
+                  <th className="pb-3 font-bold">العميل</th>
+                  <th className="pb-3 font-bold">المتجر</th>
+                  <th className="pb-3 font-bold">القيمة</th>
+                  <th className="pb-3 font-bold">طريقة الدفع</th>
+                  <th className="pb-3 font-bold">الحالة</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                {recentOrders.map((ord: any) => (
+                  <tr key={ord._id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="py-3 font-bold text-slate-900">
+                      {ord.user?.name || "عميل"}
+                      <p className="text-[11px] text-slate-400 font-normal">{ord.shippingAddress?.wilaya || "الجزائر"}</p>
+                    </td>
+                    <td className="py-3 font-semibold text-emerald-700">{ord.shop?.name || "متجر"}</td>
+                    <td className="py-3 font-black text-slate-900">{ord.totalAmount?.toLocaleString()} د.ج</td>
+                    <td className="py-3">
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600">
+                        {ord.paymentMethod === "COD" ? "عند الاستلام" : "بطاقة بنكية"}
+                      </span>
+                    </td>
+                    <td className="py-3">
+                      <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                        ord.status === "delivered"
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : ord.status === "cancelled"
+                          ? "bg-rose-50 text-rose-700 border border-rose-200"
+                          : "bg-amber-50 text-amber-700 border border-amber-200"
+                      }`}>
+                        {ord.status === "delivered" ? "تم التسليم" : ord.status === "cancelled" ? "ملغى" : "قيد المعالجة"}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Store Management Quick Link */}

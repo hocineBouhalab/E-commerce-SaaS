@@ -17,6 +17,8 @@ import userModel from "./models/userModel";
 import shopModel from "./models/shopModel";
 import productModel from "./models/productModel";
 import orderModel from "./models/orderModel";
+import { OrderStatus } from "./interfaces/ICart";
+import { ShippingType } from "./interfaces/IOrder";
 
 dotenv.config();
 
@@ -1090,7 +1092,15 @@ async function seed() {
 
     // 6. إنشاء أكثر من 50 طلب وهمي متنوع
     console.log("\n📋 إنشاء الطلبات الوهمية...");
-    const orderStatuses = ["pending", "processing", "shipped", "delivered", "delivered", "delivered", "cancelled"];
+    const orderStatuses: OrderStatus[] = [
+      OrderStatus.PENDING,
+      OrderStatus.PROCESSING,
+      OrderStatus.SHIPPED,
+      OrderStatus.DELIVERED,
+      OrderStatus.DELIVERED,
+      OrderStatus.DELIVERED,
+      OrderStatus.CANCELLED,
+    ];
     const algerianWilayas = [
       "16 - الجزائر العاصمة",
       "31 - وهران",
@@ -1161,11 +1171,11 @@ async function seed() {
             wilaya: selectedWilaya,
             baladiya: selectedBaladiya,
             addressDetail: `عمارة ${Math.floor(Math.random() * 40) + 1}، شقة ${Math.floor(Math.random() * 15) + 1}، قرب محطة الحافلات`,
-            shippingType: Math.random() > 0.3 ? "home" : "pickup",
+            shippingType: Math.random() > 0.3 ? ShippingType.HOME : ShippingType.PICKUP,
           },
           totalAmount: price * quantity,
           status,
-          paymentMethod,
+          paymentMethod: paymentMethod as any,
           createdAt: orderDate,
         });
 
