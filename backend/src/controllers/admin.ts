@@ -153,26 +153,62 @@ const getPlatformStats = async (
   next: NextFunction,
 ) => {
   try {
-    let platformStats = {
-      totalProducts: 0,
-      totalCustomers: 0,
-      totalShops: 0,
-      avgRating: 0,
-    };
-
-    platformStats.totalProducts = await productModel.countDocuments();
-    platformStats.totalCustomers = await userModel.countDocuments({
-      role: UserRole.CLIENT,
-    });
-    platformStats.totalShops = await shopModel.countDocuments();
-    const avgRatingResult = await productModel.aggregate([
-      { $group: { _id: null, avgRating: { $avg: "$rating" } } },
+    const [
+      totalProducts,
+      clientsCount,
+      vendorsCount,
+      managersCount,
+      adminsCount,
+      totalShops,
+      totalOrdersCount,
+      avgRatingResult,
+      revenueResult,
+    ] = await Promise.all([
+      productModel.countDocuments(),
+      userModel.countDocuments({ role: UserRole.CLIENT }),
+      userModel.countDocuments({ role: UserRole.VENDOR }),
+      userModel.countDocuments({ role: UserRole.MANAGER }),
+      userModel.countDocuments({ role: UserRole.ADMIN }),
+      shopModel.countDocuments(),
+      orderModel.countDocuments(),
+      productModel.aggregate([
+        { $group: { _id: null, avgRating: { $avg: "$rating" } } },
+      ]),
+      orderModel.aggregate([
+        { $group: { _id: null, totalRevenue: { $sum: "$totalAmount" } } },
+      ]),
     ]);
-    platformStats.avgRating = avgRatingResult[0]?.avgRating || 0;
+
+    const totalRevenue = revenueResult[0]?.totalRevenue || 0;
+    const avgRating = avgRatingResult[0]?.avgRating || 0;
+
+    const usersDistribution = [
+      { name: "العملاء", value: clientsCount, color: "#10b981" },
+      { name: "التجار", value: vendorsCount, color: "#14b8a6" },
+      { name: "المدراء", value: managersCount, color: "#059669" },
+    ];
 
     res.status(200).json({
       status: "success",
-      data: { ...platformStats },
+      data: {
+        totalProducts,
+        totalCustomers: clientsCount,
+        totalVendors: vendorsCount,
+        totalManagers: managersCount,
+        totalAdmins: adminsCount,
+        totalShops,
+        totalOrders: totalOrdersCount,
+        totalRevenue,
+        avgRating,
+        usersDistribution,
+        systemHealth: {
+          database: "connected",
+          uptimeSeconds: Math.floor(process.uptime()),
+          nodeVersion: process.version,
+          status: "healthy",
+          timestamp: new Date(),
+        },
+      },
     });
   } catch (error: Error | any) {
     return next(

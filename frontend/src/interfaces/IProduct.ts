@@ -68,10 +68,9 @@ interface Owner {
 }
 
 export enum currency {
+  DZD = "DZD",
   USD = "USD",
   EUR = "EUR",
-  SAR = "SAR",
-  AED = "AED",
 }
 export interface IReviews {
   name: string;

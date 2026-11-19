@@ -11,9 +11,9 @@ export default function DashboardLayout({
 }) {
   return (
     <ProtectedRoute allowedRoles={[UserRole.VENDOR]}>
-      <div className="flex min-h-screen bg-slate-50 text-slate-900">
+      <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900">
         <Sidebar />
-        <main className="flex-1 p-8 overflow-y-auto">{children}</main>
+        <main className="flex-1 h-screen overflow-y-auto p-4 sm:p-8">{children}</main>
       </div>
     </ProtectedRoute>
   );

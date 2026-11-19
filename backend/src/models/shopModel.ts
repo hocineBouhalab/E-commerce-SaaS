@@ -47,7 +47,7 @@ const shopSchema: Schema<IShop> = new Schema(
     currency: {
       type: String,
       required: [true, "A shop must have a currency"],
-      default: currency.SAR,
+      default: currency.DZD,
     },
     faqs: {
       name: String,

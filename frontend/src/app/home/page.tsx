@@ -70,6 +70,7 @@ export default function HomePage() {
   };
 
   // Platform Data
+  const [allProducts, setAllProducts] = useState<IProduct[]>([]);
   const [products, setProducts] = useState<IProduct[]>([]);
   const [deals, setDeals] = useState<IProduct[]>([]);
   const [newArrivals, setNewArrivals] = useState<IProduct[]>([]);
@@ -85,16 +86,17 @@ export default function HomePage() {
   const fetchInitialData = async () => {
     setLoading(true);
     try {
-      const [productsRes, statsRes, dealsRes, newArrRes, topShopsRes] =
+      const [catalogRes, statsRes, dealsRes, newArrRes, topShopsRes] =
         await Promise.all([
-          productsService.getAllProducts(search, category === "الكل" ? "" : category),
+          productsService.getAllProducts("", "", 100),
           productsService.getPlatformStats(),
           productsService.getDealsProducts(),
           productsService.getNewArrivals(10),
           vendorService.getTopShops(10),
         ]);
 
-      setProducts(productsRes || []);
+      setAllProducts(catalogRes || []);
+      setProducts(catalogRes || []);
       setStats(statsRes || {});
       setDeals(dealsRes || []);
       setNewArrivals(newArrRes || []);
@@ -120,7 +122,8 @@ export default function HomePage() {
         try {
           const res = await productsService.getAllProducts(
             search,
-            category === "الكل" ? "" : category
+            category === "الكل" ? "" : category,
+            100
           );
           setProducts(res || []);
         } catch (err) {
@@ -128,24 +131,29 @@ export default function HomePage() {
         } finally {
           setLoading(false);
         }
+      } else {
+        setProducts(allProducts);
       }
-    }, 400);
+    }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [search, category]);
+  }, [search, category, allProducts]);
 
   // Memoized filter for local immediate response
   const filteredProducts = useMemo(() => {
-    return products.filter((product: IProduct) => {
+    const source = allProducts.length > 0 ? allProducts : products;
+    return source.filter((product: IProduct) => {
       const matchesCategory =
         category === "الكل" || product.category === category;
       const matchesSearch =
         !search ||
         product.name.toLowerCase().includes(search.toLowerCase()) ||
-        product.category.toLowerCase().includes(search.toLowerCase());
+        product.category.toLowerCase().includes(search.toLowerCase()) ||
+        (product.description &&
+          product.description.toLowerCase().includes(search.toLowerCase()));
       return matchesCategory && matchesSearch;
     });
-  }, [category, search, products]);
+  }, [category, search, allProducts, products]);
 
   // Cart Handlers
   const handleAddToCart = async (product: IProduct) => {
@@ -271,7 +279,7 @@ export default function HomePage() {
       <CategoriesSection
         selectedCategory={category}
         onSelectCategory={setCategory}
-        products={products}
+        products={allProducts.length > 0 ? allProducts : products}
       />
 
       {/* 5. Main Catalog / Search Results */}

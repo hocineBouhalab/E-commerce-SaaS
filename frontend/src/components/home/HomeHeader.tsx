@@ -41,39 +41,35 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
   return (
     <>
-      {/* ================= ANNOUNCEMENT BAR ================= */}
-      <div className="bg-emerald-700 text-white py-2 text-center text-xs font-bold flex items-center justify-center gap-2">
-        <Sparkles size={14} className="text-amber-400" />
-        استخدم الكود{" "}
-        <span className="bg-white text-emerald-800 px-2 py-0.5 rounded text-[10px] mx-1">
-          ECOM20
-        </span>{" "}
-        واحصل على خصم 20% وشحن مجاني!
-        <Sparkles size={14} className="text-amber-400" />
-      </div>
+      {/* ================= TOP UTILITY & ANNOUNCEMENT BAR ================= */}
+      <div className="bg-emerald-800 text-white py-2 text-xs border-b border-emerald-900">
+        <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5">
+          <div className="flex items-center gap-2">
+            <Sparkles size={14} className="text-amber-400" />
+            <span className="font-medium">كوبون ترحيبي: استخدم الكود</span>
+            <span className="bg-white/20 text-amber-300 px-2 py-0.5 rounded font-mono font-bold text-[11px]">
+              WELCOME10
+            </span>
+            <span className="hidden sm:inline text-emerald-200">أو</span>
+            <span className="hidden sm:inline bg-white/20 text-amber-300 px-2 py-0.5 rounded font-mono font-bold text-[11px]">
+              DZ2026
+            </span>
+            <span className="hidden sm:inline text-emerald-100">لخصم فوري!</span>
+          </div>
 
-      {/* ================= TOP BAR ================= */}
-      <div className="border-b bg-slate-50">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-2 text-xs text-slate-500">
-          <div className="hidden gap-6 md:flex">
-            <a href="#" className="hover:text-emerald-700 transition">
-              تواصل معنا
-            </a>
-            <a href="#" className="hover:text-emerald-700 transition">
-              مركز المساعدة
-            </a>
-            <Link href="/profile/orders" className="hover:text-emerald-700 transition">
-              تتبع طلبك
+          <div className="flex items-center gap-6 text-emerald-100">
+            <span className="hidden md:flex items-center gap-1.5 font-medium">
+              <Truck size={14} className="text-amber-300" /> توصيل سريع لكافة الـ 58 ولاية
+            </span>
+            <Link
+              href="/profile/orders"
+              className="hover:text-white transition font-medium underline underline-offset-4"
+            >
+              تتبع طلباتك
             </Link>
-          </div>
-
-          <div className="mx-auto flex items-center gap-2 font-semibold text-emerald-700 md:mx-0">
-            <Truck size={14} />
-            توصيل مجاني للطلبات فوق 299 ريال
-          </div>
-
-          <div className="hidden md:block">
-            العربية <span className="mx-2">|</span> SAR
+            <span className="font-bold text-white bg-emerald-900/60 px-2.5 py-0.5 rounded-full border border-emerald-700/50">
+              د.ج (DZD)
+            </span>
           </div>
         </div>
       </div>
@@ -231,12 +227,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
         <nav className="hidden border-t lg:block">
           <div className="mx-auto flex max-w-[1500px] items-center justify-center gap-12 px-5 py-3 text-sm font-semibold">
             {[
-              ["الرئيسية", "#"],
-              ["العروض", "#offers"],
-              ["الجديد", "#new"],
-              ["الأكثر مبيعاً", "#best"],
-              ["العلامات التجارية", "#brands"],
-              ["عن المنصة", "#about"],
+              ["الرئيسية", "/home"],
+              ["العروض", "/home#offers"],
+              ["الجديد", "/home#new"],
+              ["الأكثر مبيعاً", "/home#best"],
+              ["العلامات التجارية", "/home#brands"],
+              ["عن المنصة", "/about"],
             ].map(([label, href], index) => (
               <a
                 key={label}

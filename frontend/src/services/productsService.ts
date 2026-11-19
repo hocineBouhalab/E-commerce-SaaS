@@ -10,11 +10,12 @@ const productsService = {
     }
   },
 
-  getAllProducts: async (search?: string, category?: string) => {
+  getAllProducts: async (search?: string, category?: string, limit: number = 50) => {
     try {
       const params = new URLSearchParams();
       if (search) params.append("search", search);
       if (category && category !== "الكل") params.append("category", category);
+      if (limit) params.append("limit", limit.toString());
       const response = await api.get(`/products/all-products?${params.toString()}`);
       return response.data.data.products;
     } catch (error: Error | any) {

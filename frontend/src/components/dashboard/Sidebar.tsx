@@ -49,21 +49,20 @@ export default function Sidebar() {
     <motion.aside 
       initial={{ width: 280 }}
       animate={{ width: isCollapsed ? 88 : 280 }}
-      className="relative flex flex-col justify-between h-screen border-l border-slate-200 bg-white z-40 transition-all duration-300 shadow-sm"
+      className="sticky top-0 h-screen shrink-0 self-start flex flex-col justify-between border-l border-slate-200 bg-white z-40 transition-all duration-300 shadow-xs"
     >
-      {/* Collapse Toggle Button */}
-      <button 
-        onClick={() => setIsCollapsed(!isCollapsed)}
-        className="absolute -left-4 top-8 bg-white border border-slate-200 rounded-full p-1.5 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-700 transition-colors z-50 shadow-md"
-      >
-        <ChevronLeft className={`w-4 h-4 transition-transform duration-300 ${isCollapsed ? "rotate-180" : ""}`} />
-      </button>
-
       <div className="flex flex-col h-full overflow-hidden">
-        {/* Header (Logo & Brand) */}
-        <div className="h-20 flex items-center border-b border-slate-100 px-6 shrink-0">
-          <div className="flex items-center gap-3 overflow-hidden whitespace-nowrap">
-            <Menu className="w-8 h-8 shrink-0 text-emerald-700" />
+        {/* Header (Logo & Brand & Collapse Toggle) */}
+        <div className="h-20 flex items-center justify-between border-b border-slate-100 px-5 shrink-0">
+          <div className="flex items-center gap-2 overflow-hidden whitespace-nowrap">
+            <button
+              onClick={() => setIsCollapsed(!isCollapsed)}
+              className="p-2 rounded-xl text-emerald-700 hover:bg-emerald-50 hover:scale-105 transition-all focus:outline-hidden"
+              title={isCollapsed ? "توسيع القائمة" : "طي القائمة"}
+              aria-label="تبديل القائمة"
+            >
+              <Menu className="w-6 h-6 shrink-0" />
+            </button>
             <AnimatePresence>
               {!isCollapsed && (
                 <motion.span 

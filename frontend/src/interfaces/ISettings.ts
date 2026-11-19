@@ -2,10 +2,9 @@ import { IProduct } from "./IProduct";
 import { OrderMethod } from "./IProduct";
 
 enum currency {
+    DZD = "DZD",
     USD = "USD",
     EUR = "EUR",
-    SAR = "SAR",
-    AED = "AED",
 }
 
 export interface StoreSettings {

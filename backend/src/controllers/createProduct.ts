@@ -137,7 +137,7 @@ const getShopProducts = async (req: any, res: Response, next: NextFunction) => {
 const getProducts = async (req: any, res: Response, next: NextFunction) => {
   try {
     const page = parseInt(req.query.page as string) || 1;
-    const limit = parseInt(req.query.limit as string) || 10;
+    const limit = Math.min(parseInt(req.query.limit as string) || 50, 100);
     const skip = (page - 1) * limit;
 
     const { category, search } = req.query;
@@ -357,18 +357,18 @@ const getDealsProducts = async (
   try {
     const products = await productModel
       .find({
-        $AND: [
+        $and: [
           {
-            $OR: [
-              { discountPrice: { $exists: true, $ne: null } },
-              { offers: { $exists: true, $ne: null } },
+            $or: [
+              { discountPrice: { $exists: true, $gt: 0 } },
+              { "offers.0": { $exists: true } },
             ],
           },
           { isActive: true },
         ],
       })
       .sort({ createdAt: -1 })
-      .limit(10);
+      .limit(20);
     res.status(200).json({
       status: "success",
       data: {

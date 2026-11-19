@@ -80,7 +80,7 @@ function StoreSettingsPage() {
       },
     },
     googleMapsLink: shop?.googleMapsLink || "",
-    currency: shop?.currency || currency.SAR,
+    currency: shop?.currency || currency.DZD,
     orderMethod: (Array.isArray(shop?.orderMethod) ? shop?.orderMethod[0] : shop?.orderMethod) || OrderMethod.BOTH,
     isActive: shop?.isActive || true,
     products: shop?.products || [],
@@ -356,10 +356,9 @@ function StoreSettingsPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="SAR">ريال سعودي</SelectItem>
-                      <SelectItem value="AED">درهم اماراتي</SelectItem>
-                      <SelectItem value="USD">دولار أمريكي</SelectItem>
-                      <SelectItem value="EUR">أورو</SelectItem>
+                      <SelectItem value="DZD">دينار جزائري (DZD)</SelectItem>
+                      <SelectItem value="USD">دولار أمريكي (USD)</SelectItem>
+                      <SelectItem value="EUR">يورو (EUR)</SelectItem>
                     </SelectContent>
                   </Select>
                 </Field>
