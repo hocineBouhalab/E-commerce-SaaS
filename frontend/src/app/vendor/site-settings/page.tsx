@@ -378,10 +378,9 @@ function StoreSettingsPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="COD">الدفع عند الاستلام (كاش) فقط</SelectItem>
-                    <SelectItem value="CARD">الدفع بالبطاقة فقط</SelectItem>
-                    <SelectItem value="BOTH">كلا الطريقتين</SelectItem>
-                    <SelectItem value="NONE">بدون دفع</SelectItem>
+                    <SelectItem value="COD">الدفع عند الاستلام (كاش) فقط [مفعل]</SelectItem>
+                    <SelectItem value="CARD" disabled>الدفع بالبطاقة فقط (قريباً - قيد الاعتماد المصرفي)</SelectItem>
+                    <SelectItem value="BOTH" disabled>كلا الطريقتين (قريباً - قيد الاعتماد المصرفي)</SelectItem>
                   </SelectContent>
                 </Select>
               </Field>

@@ -55,41 +55,13 @@ export default function CheckoutPage() {
           return;
         }
 
-        // 1. استخراج طرق الدفع المتاحة لكل متجر في السلة
-        let allowedMethods = ["COD", "CARD"];
+        // 1. طرق الدفع المعتمدة حالياً (الدفع عند الاستلام COD هو الأساسي والفعلي)
+        setShopOrderMethod("COD");
+        setPaymentMethod("COD");
 
         cartData.items.forEach((item: any) => {
-          const shopMethod =
-            item.shop?.orderMethod ||
-            item.product?.shop?.orderMethod ||
-            "BOTH";
-
-          if (shopMethod === "COD") {
-            allowedMethods = allowedMethods.filter((m) => m !== "CARD");
-          } else if (shopMethod === "CARD") {
-            allowedMethods = allowedMethods.filter((m) => m !== "COD");
-          }
+          // فحص بيانات المتجر
         });
-
-        // 2. التحقق من وجود تعارض
-        if (allowedMethods.length === 0) {
-          setError(
-            "عذراً، توجد منتجات في سلتك من متاجر تختلف في طرق الدفع المدعومة (بعضها لا يقبل إلا الدفع عند الاستلام والآخر بالبطاقة فقط). يرجى تقسيم طلبك."
-          );
-          setShopOrderMethod("CONFLICT");
-        } else if (
-          allowedMethods.includes("COD") &&
-          allowedMethods.includes("CARD")
-        ) {
-          setShopOrderMethod("BOTH");
-          setPaymentMethod("COD");
-        } else if (allowedMethods.includes("COD")) {
-          setShopOrderMethod("COD");
-          setPaymentMethod("COD");
-        } else {
-          setShopOrderMethod("CARD");
-          setPaymentMethod("CARD");
-        }
 
         setCart(cartData);
       } catch (err: Error | any) {
@@ -440,153 +412,88 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="space-y-4">
-                    {/* Option 1: Cash on Delivery (COD) */}
-                    {shopOrderMethod !== "CARD" && (
-                      <label
-                        className={`block cursor-pointer rounded-2xl border-2 p-5 transition-all duration-300 ${
-                          paymentMethod === "COD"
-                            ? "border-emerald-600 bg-emerald-50/60 shadow-sm"
-                            : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50"
-                        }`}
-                      >
-                        <div className="flex items-center gap-4">
-                          <input
-                            type="radio"
-                            name="payment"
-                            checked={paymentMethod === "COD"}
-                            onChange={() => setPaymentMethod("COD")}
-                            className="hidden"
-                          />
-                          <div
-                            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
-                              paymentMethod === "COD"
-                                ? "border-emerald-600 bg-emerald-600 text-white"
-                                : "border-slate-300 bg-white"
-                            }`}
-                          >
-                            {paymentMethod === "COD" && (
-                              <Check className="w-3.5 h-3.5 stroke-[3]" />
-                            )}
-                          </div>
-
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <h3 className="font-black text-slate-900 text-base">
-                                الدفع عند الاستلام (COD)
-                              </h3>
-                              <span className="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-                                الأكثر تفضيلاً
-                              </span>
-                            </div>
-                            <p className="text-xs text-slate-500 mt-1">
-                              ادفع نقداً لمندوب الشحن بعد معاينة واستلام طلبيتك بكل راحة وأمان.
-                            </p>
-                          </div>
-
-                          <div className="w-12 h-12 bg-emerald-100/70 rounded-2xl flex items-center justify-center text-xl shrink-0">
-                            💵
-                          </div>
-                        </div>
-                      </label>
-                    )}
-
-                    {/* Option 2: Card (Dahabia / CIB) */}
-                    {shopOrderMethod !== "COD" && (
-                      <label
-                        className={`block cursor-pointer rounded-2xl border-2 p-5 transition-all duration-300 ${
-                          paymentMethod === "CARD"
-                            ? "border-emerald-600 bg-emerald-50/60 shadow-sm"
-                            : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50"
-                        }`}
-                      >
-                        <div className="flex items-center gap-4">
-                          <input
-                            type="radio"
-                            name="payment"
-                            checked={paymentMethod === "CARD"}
-                            onChange={() => setPaymentMethod("CARD")}
-                            className="hidden"
-                          />
-                          <div
-                            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
-                              paymentMethod === "CARD"
-                                ? "border-emerald-600 bg-emerald-600 text-white"
-                                : "border-slate-300 bg-white"
-                            }`}
-                          >
-                            {paymentMethod === "CARD" && (
-                              <Check className="w-3.5 h-3.5 stroke-[3]" />
-                            )}
-                          </div>
-
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <h3 className="font-black text-slate-900 text-base">
-                                البطاقة الذهبية / CIB
-                              </h3>
-                              <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-                                دفع إلكتروني سريع
-                              </span>
-                            </div>
-                            <p className="text-xs text-slate-500 mt-1">
-                              ادفع فورياً عبر بوابة الدفع الوطنية الآمنة والمشفرة من بريد الجزائر.
-                            </p>
-                          </div>
-
-                          <div className="w-12 h-12 bg-amber-100/70 text-amber-800 rounded-2xl flex items-center justify-center font-bold text-xs shrink-0">
-                            💳 CIB
-                          </div>
-                        </div>
-
-                        {/* Interactive Card Input Preview */}
-                        <AnimatePresence>
-                          {paymentMethod === "CARD" && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: "auto" }}
-                              exit={{ opacity: 0, height: 0 }}
-                              className="mt-5 pt-4 border-t border-slate-200/80"
-                            >
-                              <div className="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                                <div className="col-span-2">
-                                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                                    رقم البطاقة (الذهبية أو البنكية)
-                                  </label>
-                                  <input
-                                    type="text"
-                                    placeholder="XXXX XXXX XXXX XXXX"
-                                    maxLength={19}
-                                    className="w-full bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-xs text-slate-900 focus:border-emerald-600 outline-none dir-ltr font-mono"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                                    تاريخ الانتهاء
-                                  </label>
-                                  <input
-                                    type="text"
-                                    placeholder="MM/YY"
-                                    maxLength={5}
-                                    className="w-full bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-xs text-slate-900 focus:border-emerald-600 outline-none dir-ltr font-mono"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                                    رمز الأمان CVC
-                                  </label>
-                                  <input
-                                    type="password"
-                                    placeholder="•••"
-                                    maxLength={3}
-                                    className="w-full bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-xs text-slate-900 focus:border-emerald-600 outline-none dir-ltr font-mono"
-                                  />
-                                </div>
-                              </div>
-                            </motion.div>
+                    {/* Option 1: Cash on Delivery (COD) - Active & Primary */}
+                    <label
+                      className={`block cursor-pointer rounded-2xl border-2 p-5 transition-all duration-300 ${
+                        paymentMethod === "COD"
+                          ? "border-emerald-600 bg-emerald-50/60 shadow-sm"
+                          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-4">
+                        <input
+                          type="radio"
+                          name="payment"
+                          checked={paymentMethod === "COD"}
+                          onChange={() => setPaymentMethod("COD")}
+                          className="hidden"
+                        />
+                        <div
+                          className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                            paymentMethod === "COD"
+                              ? "border-emerald-600 bg-emerald-600 text-white"
+                              : "border-slate-300 bg-white"
+                          }`}
+                        >
+                          {paymentMethod === "COD" && (
+                            <Check className="w-3.5 h-3.5 stroke-[3]" />
                           )}
-                        </AnimatePresence>
-                      </label>
-                    )}
+                        </div>
+
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-black text-slate-900 text-base">
+                              الدفع عند الاستلام (COD)
+                            </h3>
+                            <span className="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                              مفعل ومعتمد (الأكثر تفضيلاً)
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500 mt-1">
+                            ادفع نقداً لمندوب الشحن بعد معاينة واستلام طلبيتك بكل راحة وأمان في جميع الولايات.
+                          </p>
+                        </div>
+
+                        <div className="w-12 h-12 bg-emerald-100/70 rounded-2xl flex items-center justify-center text-xl shrink-0">
+                          💵
+                        </div>
+                      </div>
+                    </label>
+
+                    {/* Option 2: Card (Dahabia / CIB) - In Progress / Coming Soon */}
+                    <div
+                      onClick={() => {
+                        setError(
+                          "خدمة الدفع بالبطاقة الذهبية / CIB قيد الربط المصرفي والاعتماد؛ يرجى اعتماد الدفع عند الاستلام حالياً."
+                        );
+                        setTimeout(() => setError(null), 5000);
+                      }}
+                      className="cursor-pointer rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-5 opacity-75 hover:opacity-100 hover:border-amber-300 transition-all duration-300"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-6 h-6 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-slate-400 text-xs font-bold">
+                          🔒
+                        </div>
+
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-bold text-slate-700 text-base">
+                              البطاقة الذهبية / CIB
+                            </h3>
+                            <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border border-amber-200">
+                              قريباً (قيد الاعتماد المصرفي)
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-400 mt-1">
+                            بوابة الدفع الإلكتروني الوطنية قيد الربط البرمجي؛ اضغط هنا لمزيد من التفاصيل.
+                          </p>
+                        </div>
+
+                        <div className="w-12 h-12 bg-slate-200/70 text-slate-500 rounded-2xl flex items-center justify-center font-bold text-xs shrink-0">
+                          💳 CIB
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
                   <div className="mt-8 flex justify-between">

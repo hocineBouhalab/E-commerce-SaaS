@@ -3,7 +3,7 @@ import { Response, NextFunction, Request } from "express";
 import userModel from "../models/userModel";
 import appError from "../utils/appError";
 import { UserRole } from "../interfaces/IUser";
-import mergeCart from "../interfaces/mergeCart";
+import mergeCart from "./mergeCart";
 
 const createSendToken = async (
   user: any,
@@ -190,9 +190,7 @@ const updatePassword = async (req: any, res: Response, next: NextFunction) => {
     const { currentPassword, newPassword } = req.body;
 
     if (!currentPassword || !newPassword) {
-      return next(
-        new appError("Please provide current and new password", 400),
-      );
+      return next(new appError("Please provide current and new password", 400));
     }
 
     if (newPassword.length < 8) {
@@ -215,4 +213,12 @@ const updatePassword = async (req: any, res: Response, next: NextFunction) => {
   }
 };
 
-export { register, login, logout, getMe, updateMe, updatePassword, createSendToken };
+export {
+  register,
+  login,
+  logout,
+  getMe,
+  updateMe,
+  updatePassword,
+  createSendToken,
+};

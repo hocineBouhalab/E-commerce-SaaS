@@ -11,15 +11,11 @@ export enum ShopStatus {
 export enum OrderMethod {
   COD = "COD",
   CARD = "CARD",
-  // ONLINE = "ONLINE",
   BOTH = "BOTH",
-  NONE = "NONE",
 }
 
 export enum currency {
   DZD = "DZD",
-  USD = "USD",
-  EUR = "EUR",
 }
 
 export interface IReviews {

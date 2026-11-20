@@ -42,8 +42,8 @@ const createOrder = async (req: any, res: Response, next: NextFunction) => {
       return next(new appError("Cart is empty or not found", 400));
     }
 
-    const productIds = cart.items.map((item: any) =>
-      item.product?._id || item.product
+    const productIds = cart.items.map(
+      (item: any) => item.product?._id || item.product,
     );
     const products = await productModel
       .find({ _id: { $in: productIds } })
@@ -91,7 +91,9 @@ const createOrder = async (req: any, res: Response, next: NextFunction) => {
             : 0;
 
       enrichedItems.push({
-        ...(typeof (item as any).toObject === "function" ? (item as any).toObject() : item),
+        ...(typeof (item as any).toObject === "function"
+          ? (item as any).toObject()
+          : item),
         product: product._id,
         quantity: itemQuantity,
         shop: shopId.toString(),
@@ -100,9 +102,15 @@ const createOrder = async (req: any, res: Response, next: NextFunction) => {
       });
     }
 
-    const shopIds = [...new Set(enrichedItems.map((item) => item.shop.toString()))];
-    const shops = await shopModel.find({ _id: { $in: shopIds } }).session(session);
-    const shopMap = new Map(shops.map((shop: any) => [shop._id.toString(), shop]));
+    const shopIds = [
+      ...new Set(enrichedItems.map((item) => item.shop.toString())),
+    ];
+    const shops = await shopModel
+      .find({ _id: { $in: shopIds } })
+      .session(session);
+    const shopMap = new Map(
+      shops.map((shop: any) => [shop._id.toString(), shop]),
+    );
 
     for (const item of enrichedItems) {
       const shopId = item.shop;
@@ -110,7 +118,9 @@ const createOrder = async (req: any, res: Response, next: NextFunction) => {
 
       if (!shop) {
         await session.abortTransaction();
-        return next(new appError(`Shop not found for product: ${item.product}`, 404));
+        return next(
+          new appError(`Shop not found for product: ${item.product}`, 404),
+        );
       }
 
       const allowedMethods =
@@ -303,7 +313,10 @@ const getOrderById = async (req: any, res: Response, next: NextFunction) => {
 
     const order = await orderModel
       .findById(orderId)
-      .populate("items.product", "name price images description category options");
+      .populate(
+        "items.product",
+        "name price images description category options",
+      );
 
     if (!order) {
       return next(new appError("Order not found", 404));
@@ -352,7 +365,8 @@ const updateOrderStatus = async (
     }
 
     const user = req.user;
-    const isOwner = user?.shopId && order.shop.toString() === user.shopId.toString();
+    const isOwner =
+      user?.shopId && order.shop.toString() === user.shopId.toString();
     const isAdmin = user?.role === UserRole.ADMIN;
 
     if (!isOwner && !isAdmin) {
@@ -380,4 +394,10 @@ const updateOrderStatus = async (
   }
 };
 
-export { createOrder, getUserOrders, getShopOrders, getOrderById, updateOrderStatus };
+export {
+  createOrder,
+  getUserOrders,
+  getShopOrders,
+  getOrderById,
+  updateOrderStatus,
+};

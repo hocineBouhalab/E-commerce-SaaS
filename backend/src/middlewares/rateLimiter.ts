@@ -9,7 +9,8 @@ export const apiLimiter = rateLimit({
   message: {
     status: "fail",
     statusCode: 429,
-    message: "Too many requests from this IP, please try again after 15 minutes.",
+    message:
+      "Too many requests from this IP, please try again after 15 minutes.",
   },
 });
 
@@ -22,7 +23,7 @@ export const authLimiter = rateLimit({
   message: {
     status: "fail",
     statusCode: 429,
-    message: "Too many authentication attempts. Please try again after 15 minutes.",
+    message:
+      "Too many authentication attempts. Please try again after 15 minutes.",
   },
 });
-

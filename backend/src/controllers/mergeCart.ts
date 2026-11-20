@@ -1,4 +1,3 @@
-import appError from "../utils/appError";
 import cartModel from "../models/cartModel";
 import { Types } from "mongoose";
 
@@ -45,7 +44,10 @@ const mergeCart = async (sessionId: string, userId: Types.ObjectId) => {
     userCart.totalPrice = userCart.items.reduce(
       (total, item: any) =>
         total +
-        (item.product?.discountPrice || item.product?.price || item.price || 0) *
+        (item.product?.discountPrice ||
+          item.product?.price ||
+          item.price ||
+          0) *
           item.quantity,
       0,
     );
@@ -53,7 +55,6 @@ const mergeCart = async (sessionId: string, userId: Types.ObjectId) => {
     await userCart.save();
     await cartModel.deleteOne({ _id: guestCart._id });
   } catch (error: any) {
-    // Log without throwing so login/register flows are never interrupted
     console.error("Cart Merge Warning:", error.message);
   }
 };

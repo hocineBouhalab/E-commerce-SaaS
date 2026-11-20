@@ -51,7 +51,7 @@ const shopSchema: Schema<IShop> = new Schema(
     },
     faqs: {
       name: String,
-      value: String
+      value: String,
     },
     settings: {
       branding: {

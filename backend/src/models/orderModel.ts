@@ -66,7 +66,7 @@ const orderSchema = new Schema<IOrder>(
     paymentMethod: {
       type: String,
       enum: Object.values(OrderMethod),
-      default: OrderMethod.NONE,
+      default: OrderMethod.COD,
     },
     cartId: {
       type: Schema.Types.ObjectId,
