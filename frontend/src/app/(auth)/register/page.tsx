@@ -53,7 +53,7 @@ export default function RegisterPage() {
                 <Zap className="w-5 h-5 text-emerald-600" />
               </div>
               <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-l from-emerald-600 to-teal-500">
-                SaaSify
+                EcoMart
               </h1>
             </div>
 

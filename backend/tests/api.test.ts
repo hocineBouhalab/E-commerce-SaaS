@@ -7,11 +7,12 @@ import userModel from "../src/models/userModel";
 import shopModel from "../src/models/shopModel";
 import productModel from "../src/models/productModel";
 import cartModel from "../src/models/cartModel";
+import orderModel from "../src/models/orderModel";
 import { UserRole } from "../src/interfaces/IUser";
 import { OrderMethod } from "../src/interfaces/IShop";
 
 describe("🏥 Health & Core API Tests", () => {
-  jest.setTimeout(25000);
+  jest.setTimeout(45000);
 
   afterAll(async () => {
     if (server.listening) {
@@ -190,5 +191,223 @@ describe("🏥 Health & Core API Tests", () => {
     await productModel.deleteOne({ _id: product._id });
     await shopModel.deleteOne({ _id: shop._id });
     await userModel.deleteOne({ _id: user._id });
+  });
+
+  it("POST /api/v1/orders/create-order should decompose multi-shop cart into separate orders, deduct stock, and clear cart", async () => {
+    const suffix = Date.now();
+    const user = await userModel.create({
+      name: `Customer ${suffix}`,
+      email: `customer${suffix}@example.com`,
+      password: "Password123",
+      phone: `+213${String(suffix).slice(-9)}`,
+      role: UserRole.CLIENT,
+    });
+
+    const vendor1 = await userModel.create({
+      name: `Vendor1 ${suffix}`,
+      email: `vendor1_${suffix}@example.com`,
+      password: "Password123",
+      phone: `+213${String(suffix + 1).slice(-9)}`,
+      role: UserRole.VENDOR,
+    });
+    const shop1 = await shopModel.create({
+      name: `Shop1 ${suffix}`,
+      description: "First test shop",
+      owner: vendor1._id,
+      orderMethod: OrderMethod.COD,
+    });
+    const product1 = await productModel.create({
+      shop: shop1._id,
+      name: `Product 1 ${suffix}`,
+      tagline: "Test product 1",
+      description: "Multi-shop checkout product 1",
+      price: 1500,
+      category: "electronics",
+      stock: 10,
+      images: ["/default-product-image.jpg"],
+    });
+
+    const vendor2 = await userModel.create({
+      name: `Vendor2 ${suffix}`,
+      email: `vendor2_${suffix}@example.com`,
+      password: "Password123",
+      phone: `+213${String(suffix + 2).slice(-9)}`,
+      role: UserRole.VENDOR,
+    });
+    const shop2 = await shopModel.create({
+      name: `Shop2 ${suffix}`,
+      description: "Second test shop",
+      owner: vendor2._id,
+      orderMethod: OrderMethod.COD,
+    });
+    const product2 = await productModel.create({
+      shop: shop2._id,
+      name: `Product 2 ${suffix}`,
+      tagline: "Test product 2",
+      description: "Multi-shop checkout product 2",
+      price: 2000,
+      category: "clothing",
+      stock: 5,
+      images: ["/default-product-image.jpg"],
+    });
+
+    const cart = await cartModel.create({
+      user: user._id,
+      items: [
+        {
+          product: product1._id,
+          shop: shop1._id,
+          quantity: 2,
+          price: product1.price,
+        },
+        {
+          product: product2._id,
+          shop: shop2._id,
+          quantity: 1,
+          price: product2.price,
+        },
+      ],
+      totalPrice: product1.price * 2 + product2.price * 1,
+    });
+
+    const token = jwt.sign(
+      { id: user._id, role: user.role, email: user.email, phone: user.phone },
+      process.env.JWT_SECRET as string,
+      { expiresIn: process.env.JWT_EXPIRES_IN || "15m" },
+    );
+
+    const res = await request(app)
+      .post("/api/v1/orders/create-order")
+      .set("Cookie", [`accessToken=${token}`])
+      .send({
+        shippingAddress: {
+          fullName: "Customer Test",
+          phone: "+213555123456",
+          wilaya: "Oran",
+          baladiya: "Center",
+          addressDetail: "123 Commercial St",
+        },
+        paymentMethod: OrderMethod.COD,
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.status).toBe("success");
+    expect(res.body.results).toBe(2);
+
+    const updatedProd1 = await productModel.findById(product1._id);
+    const updatedProd2 = await productModel.findById(product2._id);
+    expect(updatedProd1?.stock).toBe(8);
+    expect(updatedProd2?.stock).toBe(4);
+
+    const updatedCart = await cartModel.findById(cart._id);
+    expect(updatedCart?.items.length).toBe(0);
+    expect(updatedCart?.totalPrice).toBe(0);
+
+    await orderModel.deleteMany({ user: user._id });
+    await cartModel.deleteOne({ _id: cart._id });
+    await productModel.deleteMany({ _id: { $in: [product1._id, product2._id] } });
+    await shopModel.deleteMany({ _id: { $in: [shop1._id, shop2._id] } });
+    await userModel.deleteMany({ _id: { $in: [user._id, vendor1._id, vendor2._id] } });
+  });
+
+  it("POST /api/v1/orders/create-order should abort transaction and rollback inventory if any item exceeds stock", async () => {
+    const suffix = Date.now() + 50;
+    const user = await userModel.create({
+      name: `Customer ${suffix}`,
+      email: `customer${suffix}@example.com`,
+      password: "Password123",
+      phone: `+213${String(suffix).slice(-9)}`,
+      role: UserRole.CLIENT,
+    });
+
+    const vendor = await userModel.create({
+      name: `Vendor ${suffix}`,
+      email: `vendor${suffix}@example.com`,
+      password: "Password123",
+      phone: `+213${String(suffix + 1).slice(-9)}`,
+      role: UserRole.VENDOR,
+    });
+
+    const shop = await shopModel.create({
+      name: `RollbackShop ${suffix}`,
+      description: "Shop for rollback test",
+      owner: vendor._id,
+      orderMethod: OrderMethod.COD,
+    });
+
+    const productInStock = await productModel.create({
+      shop: shop._id,
+      name: `InStock ${suffix}`,
+      tagline: "In stock product",
+      description: "Testing rollback",
+      price: 500,
+      category: "misc",
+      stock: 10,
+      images: ["/default-product-image.jpg"],
+    });
+
+    const productOutOfStock = await productModel.create({
+      shop: shop._id,
+      name: `LowStock ${suffix}`,
+      tagline: "Low stock product",
+      description: "Testing rollback out of stock",
+      price: 1000,
+      category: "misc",
+      stock: 1,
+      images: ["/default-product-image.jpg"],
+    });
+
+    const cart = await cartModel.create({
+      user: user._id,
+      items: [
+        {
+          product: productInStock._id,
+          shop: shop._id,
+          quantity: 2,
+          price: productInStock.price,
+        },
+        {
+          product: productOutOfStock._id,
+          shop: shop._id,
+          quantity: 2,
+          price: productOutOfStock.price,
+        },
+      ],
+      totalPrice: productInStock.price * 2 + productOutOfStock.price * 2,
+    });
+
+    const token = jwt.sign(
+      { id: user._id, role: user.role, email: user.email, phone: user.phone },
+      process.env.JWT_SECRET as string,
+      { expiresIn: process.env.JWT_EXPIRES_IN || "15m" },
+    );
+
+    const res = await request(app)
+      .post("/api/v1/orders/create-order")
+      .set("Cookie", [`accessToken=${token}`])
+      .send({
+        shippingAddress: {
+          fullName: "Rollback User",
+          phone: "+213555987654",
+          wilaya: "Constantine",
+          baladiya: "Center",
+          addressDetail: "456 Test Ave",
+        },
+        paymentMethod: OrderMethod.COD,
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/out of stock|Insufficient stock/i);
+
+    const verifiedProd1 = await productModel.findById(productInStock._id);
+    expect(verifiedProd1?.stock).toBe(10);
+
+    const createdOrders = await orderModel.find({ user: user._id });
+    expect(createdOrders.length).toBe(0);
+
+    await cartModel.deleteOne({ _id: cart._id });
+    await productModel.deleteMany({ _id: { $in: [productInStock._id, productOutOfStock._id] } });
+    await shopModel.deleteOne({ _id: shop._id });
+    await userModel.deleteMany({ _id: { $in: [user._id, vendor._id] } });
   });
 });

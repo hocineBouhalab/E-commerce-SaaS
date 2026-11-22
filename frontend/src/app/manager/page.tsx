@@ -1,27 +1,62 @@
 "use client";
 
 import { useAuthStore } from "@/stores/useAuthStore";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Package, Layers, TrendingUp, Clock, Activity, Eye, BarChart3, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-
-// Mock Data
-const recentActions = [
-  { id: 1, action: "تحديث مخزون منتج", details: "حذاء رياضي: +25 وحدة", time: "منذ 5 دقائق", color: "bg-emerald-500" },
-  { id: 2, action: "إخفاء منتج", details: "تيشيرت أسود - مخفي مؤقتاً", time: "منذ ساعة", color: "bg-amber-500" },
-  { id: 3, action: "تحديث مخزون", details: "ساعة ذكية: -3 وحدات", time: "منذ 3 ساعات", color: "bg-blue-500" },
-  { id: 4, action: "عرض منتج", details: "عطر فاخر - تم تفعيل العرض", time: "منذ 5 ساعات", color: "bg-emerald-600" },
-];
-
-const quickStats = [
-  { label: "منتجات مدارة", value: "48", icon: <Package className="w-6 h-6" />, color: "text-emerald-700", bg: "bg-emerald-50", trend: "+5 هذا الأسبوع" },
-  { label: "مخزون منخفض", value: "7", icon: <TrendingUp className="w-6 h-6" />, color: "text-amber-700", bg: "bg-amber-50", trend: "تحتاج تعبئة" },
-  { label: "منتجات مخفية", value: "3", icon: <Eye className="w-6 h-6" />, color: "text-rose-700", bg: "bg-rose-50", trend: "غير معروضة" },
-  { label: "إجراء اليوم", value: "12", icon: <Activity className="w-6 h-6" />, color: "text-blue-700", bg: "bg-blue-50", trend: "تحديثات" },
-];
+import productsService from "@/services/productsService";
+import vendorService from "@/services/vendorService";
 
 export default function ManagerDashboard() {
-  const { user } = useAuthStore();
+  const { user, shop, setShop } = useAuthStore();
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({
+    total: 0,
+    lowStock: 0,
+    hidden: 0,
+    active: 0,
+  });
+
+  useEffect(() => {
+    const fetchManagerData = async () => {
+      try {
+        const shopId = user?.shopId;
+        if (shopId) {
+          const shopData = await vendorService.getMyShop().catch(() => null);
+          if (shopData) setShop(shopData);
+
+          const productsData = await productsService.getShopProducts(shopId.toString()).catch(() => null);
+          const products = productsData?.products || [];
+          const total = products.length;
+          const lowStock = products.filter((p: any) => Number(p.stock) < 10).length;
+          const hidden = products.filter((p: any) => p.isActive === false).length;
+          const active = products.filter((p: any) => p.isActive === true).length;
+
+          setStats({ total, lowStock, hidden, active });
+        }
+      } catch (err) {
+        console.error("Failed to load manager stats:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchManagerData();
+  }, [user]);
+
+  const quickStats = [
+    { label: "إجمالي المنتجات", value: loading ? "..." : stats.total.toString(), icon: <Package className="w-6 h-6" />, color: "text-emerald-700", bg: "bg-emerald-50", trend: "التابعة للمتجر" },
+    { label: "مخزون منخفض (<10)", value: loading ? "..." : stats.lowStock.toString(), icon: <TrendingUp className="w-6 h-6" />, color: "text-amber-700", bg: "bg-amber-50", trend: "تحتاج متابعة" },
+    { label: "منتجات معروضة", value: loading ? "..." : stats.active.toString(), icon: <Eye className="w-6 h-6" />, color: "text-blue-700", bg: "bg-blue-50", trend: "نشطة في المتجر" },
+    { label: "منتجات مخفية", value: loading ? "..." : stats.hidden.toString(), icon: <Activity className="w-6 h-6" />, color: "text-rose-700", bg: "bg-rose-50", trend: "غير معروضة" },
+  ];
+
+  const recentActions = [
+    { id: 1, action: "تحديث مخزون منتج", details: "تعديل فوري للكميات المتوفرة", time: "نشط", color: "bg-emerald-500" },
+    { id: 2, action: "تبديل حالة الظهور", details: "إخفاء أو عرض المنتجات للزبائن", time: "متاح", color: "bg-amber-500" },
+    { id: 3, action: "مراقبة التوفر", details: "تنبيهات انخفاض مستويات المخزون", time: "آلي", color: "bg-blue-500" },
+  ];
 
   return (
     <div className="p-6 md:p-8 dir-rtl space-y-8 max-w-7xl mx-auto">

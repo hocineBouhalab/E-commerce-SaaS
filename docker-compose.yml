@@ -54,14 +54,14 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=5000
-      - MONGO_URI=mongodb://mongo:27017/ecomProject
-      - REDIS_URL=redis://redis:6379
-      - FRONTEND_URL=http://localhost:3000
-      - JWT_SECRET=23FD1YRMP6erjpCo3TtXHsvOyOH0xwIxYoS6gOFDBi8
-      - JWT_REFRESH_SECRET=0eLVOMyIEBPFtJYNdd9qbfyEmij3xAIss8dCs7BwATo
-      - JWT_EXPIRES_IN=15m
-      - JWT_REFRESH_EXPIRES_IN=7d
-      - SESSION_SECRET=9b1deb4d3b7d4f8de2839b2cf48d56a73c1d9b3a01d67e
+      - MONGO_URI=${MONGO_URI:-mongodb://mongo:27017/ecomProject}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-15m}
+      - JWT_REFRESH_EXPIRES_IN=${JWT_REFRESH_EXPIRES_IN:-7d}
+      - SESSION_SECRET=${SESSION_SECRET}
     depends_on:
       mongo:
         condition: service_healthy

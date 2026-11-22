@@ -52,7 +52,7 @@ export default function LoginPage() {
                 <Zap className="w-6 h-6 text-emerald-600" />
               </div>
               <h1 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-l from-emerald-600 to-teal-500">
-                SaaSify
+                EcoMart
               </h1>
             </div>
 
