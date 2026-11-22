@@ -42,3 +42,6 @@ Thumbs.db
 # Project-specific ignored files
 .agent/
 pgdata/
+PORTFOLIO_CASE_STUDY.md
+REPORT.md
+CREDENTIALS.md
