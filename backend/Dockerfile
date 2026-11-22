@@ -22,6 +22,9 @@ RUN npm ci --only=production
 COPY --from=builder /app/dist ./dist
 # Copy any required assets if present
 
+# Ensure logs directory exists and is owned by non-root node user
+RUN mkdir -p /app/logs && chown -R node:node /app
+
 USER node
 
 EXPOSE 5000
