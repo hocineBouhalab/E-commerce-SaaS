@@ -33,8 +33,13 @@ jobs:
       - name: Start MongoDB Replica Set for Testing
         run: |
           docker run -d --name mongodb -p 27017:27017 mongo:7-jammy --replSet rs0 --bind_ip_all
-          sleep 4
+          until docker exec mongodb mongosh --eval "db.adminCommand('ping')" > /dev/null 2>&1; do
+            sleep 1
+          done
           docker exec mongodb mongosh --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]})"
+          until docker exec mongodb mongosh --eval "rs.status().members[0].stateStr" 2>/dev/null | grep -q "PRIMARY"; do
+            sleep 1
+          done
 
       - name: Run Tests
         env:
