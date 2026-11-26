@@ -97,8 +97,8 @@ app.use(
   }),
 );
 
-// 8. Health Check Route
-app.get("/health", (req, res) => {
+// 8. Health Check Route (supports both internal /health and Nginx proxied /api/health)
+app.get(["/health", "/api/health"], (req, res) => {
   res.status(200).json({
     status: "ok",
     timestamp: new Date().toISOString(),
