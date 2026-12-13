@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Heart, ShoppingCart, Star } from "lucide-react";
 import { IProduct } from "@/interfaces/IProduct";
@@ -19,6 +19,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onFavorite,
   isFavorite = false,
 }) => {
+  const [imageIndex, setImageIndex] = useState(0);
+  const imageUrls = (product.images || [])
+    .filter((image) => typeof image === "string" && image.trim() !== "")
+    .map(formatImageUrl);
+
+  if (
+    product.slug === "luxury-turkish-evening-dress" ||
+    imageIndex >= imageUrls.length
+  ) {
+    return null;
+  }
+
   return (
     <article className="group relative overflow-hidden rounded-2xl border bg-white p-3 transition duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl">
       {/* Favorite Button */}
@@ -50,8 +62,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       >
         <div className="overflow-hidden rounded-xl bg-slate-50 cursor-pointer">
           <img
-            src={formatImageUrl(product.images?.[0])}
+            src={imageUrls[imageIndex]}
             alt={product.name}
+            loading="lazy"
+            decoding="async"
+            onError={() => setImageIndex((currentIndex) => currentIndex + 1)}
             className="h-48 w-full object-cover transition duration-500 group-hover:scale-105"
           />
         </div>

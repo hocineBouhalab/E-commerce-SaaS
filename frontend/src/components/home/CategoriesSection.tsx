@@ -1,6 +1,20 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
+import {
+  Activity,
+  BookOpen,
+  Check,
+  Gamepad2,
+  House,
+  Lamp,
+  LayoutGrid,
+  Shirt,
+  Smartphone,
+  Sparkles,
+  Watch,
+  type LucideIcon,
+} from "lucide-react";
 import { GLOBAL_CATEGORIES } from "@/constants/categories";
 import { IProduct } from "@/interfaces/IProduct";
 
@@ -10,63 +24,116 @@ interface CategoriesSectionProps {
   products: IProduct[];
 }
 
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  Smartphone,
+  Shirt,
+  Home: House,
+  Sparkles,
+  Activity,
+  Gamepad2,
+  Watch,
+  Lamp,
+  BookOpen,
+};
+
 export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
   selectedCategory,
   onSelectCategory,
   products,
 }) => {
+  const productCounts = useMemo(
+    () =>
+      products.reduce<Record<string, number>>((counts, product) => {
+        counts[product.category] = (counts[product.category] || 0) + 1;
+        return counts;
+      }, {}),
+    [products],
+  );
+
+  const selectCategory = (category: string) => {
+    onSelectCategory(category);
+    document
+      .getElementById("products-grid")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const categories = [
+    { name: "الكل", icon: LayoutGrid, count: products.length },
+    ...GLOBAL_CATEGORIES.map((category) => ({
+      ...category,
+      icon: CATEGORY_ICONS[category.icon],
+      count: productCounts[category.name] || 0,
+    })),
+  ];
+
   return (
-    <section id="categories" className="mx-auto max-w-[1500px] px-5 py-16">
-      <div className="mb-7 flex items-end justify-between">
+    <section id="categories" className="mx-auto max-w-[1500px] px-5 py-14 sm:py-16">
+      <div className="mb-8 flex items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-bold text-emerald-700">
+          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+            <Sparkles size={14} />
             اكتشف ما يناسبك
           </span>
-          <h2 className="mt-1 text-2xl font-black sm:text-3xl text-slate-900">
+          <h2 className="mt-3 text-2xl font-black text-slate-900 sm:text-3xl">
             تسوق حسب الفئة
           </h2>
+          <p className="mt-2 text-sm text-slate-500">
+            اختر قسماً للوصول بسرعة إلى المنتجات التي تبحث عنها
+          </p>
         </div>
 
         <button
-          onClick={() => onSelectCategory("الكل")}
-          className="hidden text-sm font-bold text-emerald-700 sm:block hover:underline"
+          onClick={() => selectCategory("الكل")}
+          className="hidden shrink-0 text-sm font-bold text-emerald-700 transition hover:text-emerald-900 sm:block"
         >
-          استكشف جميع الفئات ←
+          عرض جميع المنتجات ←
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-        {GLOBAL_CATEGORIES.map((item: any) => {
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 xl:grid-cols-6">
+        {categories.map((item) => {
           const isSelected = selectedCategory === item.name;
-          const count = products.filter((p) => p.category === item.name).length;
+          const Icon = item.icon;
 
           return (
             <button
               key={item.name}
-              onClick={() => {
-                onSelectCategory(item.name);
-                document
-                  .getElementById("products-grid")
-                  ?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className={`group rounded-2xl border p-2 text-center transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg ${
+              type="button"
+              onClick={() => selectCategory(item.name)}
+              aria-pressed={isSelected}
+              className={`group relative flex min-h-36 flex-col items-start justify-between overflow-hidden rounded-2xl border p-4 text-right transition duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 sm:min-h-40 sm:p-5 ${
                 isSelected
-                  ? "border-emerald-500 bg-emerald-50 shadow-md"
-                  : "bg-white"
+                  ? "border-emerald-600 bg-emerald-700 text-white shadow-md shadow-emerald-900/10"
+                  : "border-slate-200 bg-white text-slate-800 hover:border-emerald-300"
               }`}
             >
-              <div className="overflow-hidden rounded-xl">
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="h-24 w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-              </div>
+              <span
+                className={`flex h-11 w-11 items-center justify-center rounded-xl transition ${
+                  isSelected
+                    ? "bg-white/15 text-white"
+                    : "bg-emerald-50 text-emerald-700 group-hover:bg-emerald-100"
+                }`}
+              >
+                <Icon size={22} strokeWidth={1.8} />
+              </span>
 
-              <b className="mt-3 block text-sm text-slate-800">{item.name}</b>
+              {isSelected && (
+                <span className="absolute left-4 top-4 flex h-6 w-6 items-center justify-center rounded-full bg-white text-emerald-700">
+                  <Check size={14} strokeWidth={3} />
+                </span>
+              )}
 
-              <span className="text-[11px] text-slate-500">
-                {count} منتج
+              <span className="mt-5">
+                <span className="block text-sm font-black sm:text-base">
+                  {item.name === "الكل" ? "كل المنتجات" : item.name}
+                </span>
+                <span
+                  className={`mt-1 block text-xs ${
+                    isSelected ? "text-emerald-100" : "text-slate-500"
+                  }`}
+                >
+                  {item.count} منتج
+                </span>
               </span>
             </button>
           );
@@ -77,4 +144,3 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
 };
 
 export default CategoriesSection;
-

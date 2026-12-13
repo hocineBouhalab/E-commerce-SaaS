@@ -3,32 +3,28 @@ import logger from "./logger";
 
 let redisClient: Redis | null = null;
 let isRedisAvailable = false;
+let hasLoggedRedisUnavailable = false;
 
 const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
 
 try {
   redisClient = new Redis(redisUrl, {
     maxRetriesPerRequest: 1,
-    retryStrategy: (times) => {
-      if (times > 3) {
-        if (isRedisAvailable) {
-          logger.warn("⚠️ Redis connection failed. Running in fallback mode without cache.");
-          isRedisAvailable = false;
-        }
-        return null; // Stop retrying
-      }
-      return Math.min(times * 100, 2000);
-    },
+    retryStrategy: (times) => Math.min(times * 100, 2000),
   });
 
   redisClient.on("connect", () => {
     isRedisAvailable = true;
+    hasLoggedRedisUnavailable = false;
     logger.info("🟢 Redis connected successfully.");
   });
 
   redisClient.on("error", (err) => {
-    if (isRedisAvailable) {
-      logger.warn(`⚠️ Redis error: ${err.message}`);
+    if (!hasLoggedRedisUnavailable) {
+      const reason =
+        err.message || "connection error; verify REDIS_URL and the Docker network";
+      logger.warn(`⚠️ Redis unavailable; using fallback behavior: ${reason}`);
+      hasLoggedRedisUnavailable = true;
     }
     isRedisAvailable = false;
   });

@@ -1,8 +1,9 @@
-import { IProductInCart } from "./../interfaces/ICart";
 import { Response, NextFunction } from "express";
 import cartModel from "../models/cartModel";
 import appError from "../utils/appError";
 import productModel from "../models/productModel";
+import mergeCart from "./mergeCart";
+import { REMOVED_PRODUCT_SLUGS } from "../constants/catalog";
 
 /**
  * @desc Add a product to the cart
@@ -25,7 +26,7 @@ const addToCart = async (
     }
 
     const productItem = await productModel.findById(productId);
-    if (!productItem) {
+    if (!productItem || REMOVED_PRODUCT_SLUGS.includes(productItem.slug)) {
       return next(new appError("Product not found", 404));
     }
 
@@ -40,13 +41,8 @@ const addToCart = async (
 
     let cart;
     if (userId) {
+      await mergeCart(sessionId, userId);
       cart = await cartModel.findOne({ user: userId });
-      if (!cart && sessionId) {
-        cart = await cartModel.findOne({ sessionId: sessionId });
-        if (cart) {
-          cart.user = userId;
-        }
-      }
     } else if (sessionId) {
       cart = await cartModel.findOne({ sessionId: sessionId });
     }
@@ -100,36 +96,11 @@ const addToCart = async (
       }
     }
 
-    // const existingItemIndex = cart.items.findIndex(
-    //   (item: IProductInCart) =>
-    //     item.product.toString() === productId &&
-    //     JSON.stringify(item.options || []) === JSON.stringify(options || []),
-    // );
-
-    const incomingOptionsKey = Array.isArray(options)
-      ? options
-        .map((o: any) => `${o.name}:${o.value}`)
-        .sort()
-        .join("|")
-      : "";
-
-    const existingItemIndex = cart.items.findIndex((item: IProductInCart) => {
-      const existingProdId = item.product?._id
+    const existingItemIndex = cart.items.findIndex((item: any) => {
+      const existingProductId = item.product?._id
         ? item.product._id.toString()
         : item.product?.toString();
-
-      const isSameProduct = existingProdId === productId.toString();
-      if (!isSameProduct) return false;
-
-      const existingOptions = item.options;
-      const existingOptionsKey = Array.isArray(existingOptions)
-        ? existingOptions
-          .map((o: any) => `${o.name}:${o.value}`)
-          .sort()
-          .join("|")
-        : "";
-
-      return existingOptionsKey === incomingOptionsKey;
+      return existingProductId === productId.toString();
     });
 
     if (existingItemIndex > -1) {

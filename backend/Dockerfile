@@ -15,15 +15,13 @@ FROM node:20-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
+ENV LOG_TO_FILE=false
 
 COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY --from=builder /app/dist ./dist
 # Copy any required assets if present
-
-# Ensure logs directory exists and is owned by non-root node user
-RUN mkdir -p /app/logs && chown -R node:node /app
 
 USER node
 

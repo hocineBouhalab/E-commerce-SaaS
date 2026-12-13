@@ -89,7 +89,7 @@ function ProductPage() {
     setLoading(true);
     try {
       const response = await vendorService.getShopBySlug(slug as string);
-      setSellerInfo(response);
+      setSellerInfo(response.shop);
     } catch (error: Error | any) {
       setError(error.message || "failed to get shop");
     } finally {
@@ -215,8 +215,14 @@ function ProductPage() {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between gap-4">
           <Link href={`/shop/${slug}`} className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-900 font-display text-base font-bold text-white">
-              {sellerInfo?.settings?.branding?.logo || sellerInfo?.name?.charAt(0)}
+            <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-emerald-900 font-display text-base font-bold text-white">
+              {sellerInfo?.settings?.branding?.logo ? (
+                <img
+                  src={formatImageUrl(sellerInfo.settings.branding.logo)}
+                  alt={`${sellerInfo.name} logo`}
+                  className="h-full w-full object-cover"
+                />
+              ) : sellerInfo?.name?.charAt(0)}
             </span>
             <span className="font-display text-sm font-bold text-slate-900">{sellerInfo?.name}</span>
             {sellerInfo?.status === ShopStatus.ACTIVE && <BadgeCheck className="h-4 w-4 text-emerald-600" />}
@@ -454,8 +460,14 @@ function ProductPage() {
           {/* Seller card */}
           <div className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow mt-8 flex items-center justify-between gap-4 p-5">
             <div className="flex items-center gap-4">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-900 font-display text-lg font-bold text-white">
-                {sellerInfo?.settings?.branding.logo || sellerInfo?.name?.charAt(0)}
+              <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-emerald-900 font-display text-lg font-bold text-white">
+                {sellerInfo?.settings?.branding?.logo ? (
+                  <img
+                    src={formatImageUrl(sellerInfo.settings.branding.logo)}
+                    alt={`${sellerInfo.name} logo`}
+                    className="h-full w-full object-cover"
+                  />
+                ) : sellerInfo?.name?.charAt(0)}
               </span>
               <div>
                 <div className="flex items-center gap-1.5">
@@ -463,7 +475,9 @@ function ProductPage() {
                   {sellerInfo?.status === ShopStatus.ACTIVE && <BadgeCheck className="h-4 w-4 text-emerald-600" />}
                 </div>
                 <span className="text-xs font-medium text-slate-500">
-                  تقييم {sellerInfo?.rating} · متجر موثّق
+                  {sellerInfo?.ratingCount
+                    ? `تقييم ${sellerInfo.rating?.toFixed(1)} من 5 · متجر موثّق`
+                    : "لا توجد تقييمات بعد · متجر موثّق"}
                 </span>
               </div>
             </div>

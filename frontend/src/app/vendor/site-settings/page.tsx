@@ -65,9 +65,9 @@ function StoreSettingsPage() {
       branding: {
         logo: shop?.settings.branding.logo || "",
         coverImage: shop?.settings.branding.coverImage || "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80",
-        showTestimonials: shop?.settings.branding.showTestimonials || true,
-        showFaqs: shop?.settings.branding.showFaqs || true,
-        showStatistics: shop?.settings.branding.showStatistics || true,
+        showTestimonials: shop?.settings.branding.showTestimonials ?? true,
+        showFaqs: shop?.settings.branding.showFaqs ?? true,
+        showStatistics: shop?.settings.branding.showStatistics ?? true,
       },
       contactInfo: {
         phoneNumber: shop?.settings.contactInfo.phoneNumber || "+213 555 00 11 22",
@@ -237,6 +237,59 @@ function StoreSettingsPage() {
                 checked={settings.isActive}
                 onCheckedChange={(v) => setSettings((prev) => ({ ...prev, isActive: v }))}
               />
+            </Panel>
+
+            <Panel title="الأسئلة الشائعة" description="أضف إجابات تساعد الزبائن قبل التواصل أو الطلب.">
+              {settings.faqs.map((faq, index) => (
+                <div key={index} className="grid gap-3 rounded-xl border border-slate-200 p-4 md:grid-cols-[1fr_1.5fr_auto]">
+                  <Input
+                    value={faq.name}
+                    onChange={(event) => setSettings((prev) => ({
+                      ...prev,
+                      faqs: prev.faqs.map((item, itemIndex) =>
+                        itemIndex === index ? { ...item, name: event.target.value } : item,
+                      ),
+                    }))}
+                    placeholder="السؤال"
+                    aria-label={`السؤال ${index + 1}`}
+                  />
+                  <Textarea
+                    value={faq.value}
+                    onChange={(event) => setSettings((prev) => ({
+                      ...prev,
+                      faqs: prev.faqs.map((item, itemIndex) =>
+                        itemIndex === index ? { ...item, value: event.target.value } : item,
+                      ),
+                    }))}
+                    placeholder="الإجابة"
+                    aria-label={`الإجابة ${index + 1}`}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={`حذف السؤال ${index + 1}`}
+                    onClick={() => setSettings((prev) => ({
+                      ...prev,
+                      faqs: prev.faqs.filter((_, itemIndex) => itemIndex !== index),
+                    }))}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                className="gap-2"
+                onClick={() => setSettings((prev) => ({
+                  ...prev,
+                  faqs: [...prev.faqs, { name: "", value: "" }],
+                }))}
+              >
+                <Plus className="h-4 w-4" />
+                إضافة سؤال
+              </Button>
             </Panel>
           </TabsContent>
 

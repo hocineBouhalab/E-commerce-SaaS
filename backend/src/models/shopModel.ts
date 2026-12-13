@@ -9,9 +9,11 @@ import {
 import slugify from "slugify";
 
 const reviewSchema = new Schema<IReviews>({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   name: { type: String, required: true },
   comment: { type: String, required: true },
   rating: { type: Number, required: true, min: 1, max: 5 },
+  verifiedPurchase: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now },
 });
 
@@ -49,10 +51,12 @@ const shopSchema: Schema<IShop> = new Schema(
       required: [true, "A shop must have a currency"],
       default: currency.DZD,
     },
-    faqs: {
-      name: String,
-      value: String,
-    },
+    faqs: [
+      {
+        name: { type: String, trim: true, required: true },
+        value: { type: String, trim: true, required: true },
+      },
+    ],
     settings: {
       branding: {
         logo: String,

@@ -99,10 +99,6 @@ export const HeroSlider: React.FC = () => {
               <span className="text-xs text-slate-500">منتج</span>
             </div>
 
-            <div>
-              <b className="block text-2xl font-black text-slate-900">4.9/5</b>
-              <span className="text-xs text-slate-500">تقييم العملاء</span>
-            </div>
           </div>
         </div>
 

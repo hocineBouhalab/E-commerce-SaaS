@@ -1,4 +1,4 @@
-import { IProduct } from "./IProduct";
+import { IProduct, short } from "./IProduct";
 import { OrderMethod } from "./IProduct";
 
 enum currency {
@@ -32,6 +32,7 @@ export interface StoreSettings {
         };
     };
     shippingNote: string;
+    faqs: short[];
     products: IProduct[];
     orderMethod: OrderMethod[];
     googleMapsLink: string;

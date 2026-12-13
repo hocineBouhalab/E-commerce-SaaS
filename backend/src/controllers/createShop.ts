@@ -8,6 +8,8 @@ import { OrderStatus } from "../interfaces/ICart";
 import slugify from "slugify";
 import { ShopStatus } from "../interfaces/IShop";
 import { UserRole } from "../interfaces/IUser";
+import { REMOVED_PRODUCT_SLUGS } from "../constants/catalog";
+import { recalculateShopRating } from "../utils/shopReviews";
 
 const createShop = async (req: any, res: Response, next: NextFunction) => {
   try {
@@ -83,9 +85,14 @@ const getShopBySlug = async (
     if (!shop) {
       return next(new appError("Shop not found", 404));
     }
+    recalculateShopRating(shop);
 
     const products = await productModel
-      .find({ shop: shop._id, isActive: true })
+      .find({
+        shop: shop._id,
+        isActive: true,
+        slug: { $nin: REMOVED_PRODUCT_SLUGS },
+      })
       .select(
         "name description stock slug price discountPrice category images options",
       );
@@ -121,6 +128,7 @@ const getMyShop = async (req: any, res: Response, next: NextFunction) => {
         },
       });
     }
+    recalculateShopRating(shop);
     res.status(200).json({
       status: "success",
       data: {
@@ -137,6 +145,7 @@ const getAllShops = async (req: Request, res: Response, next: NextFunction) => {
     const shops = await shopModel
       .find({ isActive: true })
       .populate("owner", "name email phone");
+    shops.forEach(recalculateShopRating);
     res.status(200).json({
       status: "success",
       results: shops.length,
@@ -163,6 +172,7 @@ const getShopById = async (req: Request, res: Response, next: NextFunction) => {
     if (!shop) {
       return next(new appError("Shop not found", 404));
     }
+    recalculateShopRating(shop);
 
     res.status(200).json({
       status: "success",
@@ -341,6 +351,7 @@ const updateShopSettings = async (
     if (!updatedShop) {
       return next(new appError("Shop not updated", 404));
     }
+    recalculateShopRating(updatedShop);
 
     res.status(200).json({
       status: "success",
@@ -356,12 +367,14 @@ const updateShopSettings = async (
 const createReview = async (req: any, res: Response, next: NextFunction) => {
   try {
     const { shopId } = req.params;
-    const { rating, comment, name } = req.body;
+    const { rating, comment } = req.body;
+    const userId = req.user?._id;
+    const numericRating = Number(rating);
+    const trimmedComment = typeof comment === "string" ? comment.trim() : "";
 
-    if (!shopId || !rating || !comment || !name) {
-      return next(
-        new appError("Shop ID, rating, comment, and name are required", 400),
-      );
+    if (!shopId || !userId || !Number.isInteger(numericRating) ||
+      numericRating < 1 || numericRating > 5 || !trimmedComment) {
+      return next(new appError("A valid rating and comment are required", 400));
     }
 
     const shop = await shopModel.findById(shopId);
@@ -369,17 +382,36 @@ const createReview = async (req: any, res: Response, next: NextFunction) => {
       return next(new appError("Shop not found", 404));
     }
 
+    const completedOrder = await orderModel.exists({
+      user: userId,
+      shop: shopId,
+      status: OrderStatus.DELIVERED,
+    });
+    if (!completedOrder) {
+      return next(
+        new appError("You can review a shop after a delivered order.", 403),
+      );
+    }
+
+    const alreadyReviewed = shop.reviews.some(
+      (review) => review.user?.toString() === userId.toString(),
+    );
+    if (alreadyReviewed) {
+      return next(
+        new appError("You have already reviewed this shop.", 409),
+      );
+    }
+
     const newReview = {
-      name,
-      rating,
-      comment,
+      user: userId,
+      name: req.user.name,
+      rating: numericRating,
+      comment: trimmedComment,
+      verifiedPurchase: true,
       createdAt: new Date(),
     };
     shop.reviews.push(newReview);
-    shop.ratingCount = shop.reviews.length;
-    shop.rating =
-      shop.reviews.reduce((acc, review) => acc + review.rating, 0) /
-      shop.ratingCount;
+    recalculateShopRating(shop);
 
     await shop.save();
 
@@ -407,6 +439,7 @@ const getProductReviews = async (
     if (!shop) {
       return next(new appError("Shop not found", 404));
     }
+    recalculateShopRating(shop);
 
     res.status(200).json({
       status: "success",

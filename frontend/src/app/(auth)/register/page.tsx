@@ -25,6 +25,11 @@ export default function RegisterPage() {
     try {
       const response = await authService.register(former);
       setUser(response);
+      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      if (redirect?.startsWith("/") && !redirect.startsWith("/register")) {
+        router.push(redirect);
+        return;
+      }
       if (response.role === UserRole.VENDOR || response.role === UserRole.MANAGER) {
         router.push("/vendor/dashboard");
       } else {

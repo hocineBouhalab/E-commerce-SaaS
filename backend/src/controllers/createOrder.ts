@@ -10,6 +10,7 @@ import shopModel from "../models/shopModel";
 import productModel from "../models/productModel";
 import { UserRole } from "../interfaces/IUser";
 import { notifyNewOrder, notifyOrderStatusChanged } from "../utils/socket";
+import { REMOVED_PRODUCT_SLUGS } from "../constants/catalog";
 
 const createOrder = async (req: any, res: Response, next: NextFunction) => {
   const session = await mongoose.startSession();
@@ -61,6 +62,10 @@ const createOrder = async (req: any, res: Response, next: NextFunction) => {
       if (!product) {
         await session.abortTransaction();
         return next(new appError(`Product not found: ${item.product}`, 404));
+      }
+      if (REMOVED_PRODUCT_SLUGS.includes(product.slug)) {
+        await session.abortTransaction();
+        return next(new appError("This product is no longer available.", 404));
       }
 
       const itemQuantity = Number(item.quantity) || 1;

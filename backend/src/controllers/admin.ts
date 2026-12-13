@@ -6,6 +6,7 @@ import { ShopStatus } from "../interfaces/IShop";
 import userModel from "../models/userModel";
 import productModel from "../models/productModel";
 import { UserRole } from "../interfaces/IUser";
+import { recalculateShopRating } from "../utils/shopReviews";
 
 const updateShopsStatus = async (
   req: Request,
@@ -53,6 +54,7 @@ const getAllShops = async (req: Request, res: Response, next: NextFunction) => {
       .limit(limit)
       .sort({ createdAt: -1 })
       .populate("owner", "name email phone role shopId");
+    shops.forEach(recalculateShopRating);
 
     const activeShopsCount = await shopModel.countDocuments({
       status: ShopStatus.ACTIVE,
@@ -135,6 +137,7 @@ const getShopDetails = async (
     if (!shop) {
       return next(new appError("Shop not found", 404));
     }
+    recalculateShopRating(shop);
 
     res.status(200).json({
       status: "success",
@@ -161,7 +164,7 @@ const getPlatformStats = async (
       adminsCount,
       totalShops,
       totalOrdersCount,
-      avgRatingResult,
+      shopsForRating,
       revenueResult,
     ] = await Promise.all([
       productModel.countDocuments(),
@@ -171,16 +174,22 @@ const getPlatformStats = async (
       userModel.countDocuments({ role: UserRole.ADMIN }),
       shopModel.countDocuments(),
       orderModel.countDocuments(),
-      productModel.aggregate([
-        { $group: { _id: null, avgRating: { $avg: "$rating" } } },
-      ]),
+      shopModel.find({ isActive: true }).select("reviews"),
       orderModel.aggregate([
         { $group: { _id: null, totalRevenue: { $sum: "$totalAmount" } } },
       ]),
     ]);
 
     const totalRevenue = revenueResult[0]?.totalRevenue || 0;
-    const avgRating = avgRatingResult[0]?.avgRating || 0;
+    const verifiedRatings = shopsForRating.flatMap((shop) =>
+      shop.reviews
+        .filter((review) => review.verifiedPurchase)
+        .map((review) => review.rating),
+    );
+    const avgRating = verifiedRatings.length
+      ? verifiedRatings.reduce((total, rating) => total + rating, 0) /
+        verifiedRatings.length
+      : 0;
 
     const usersDistribution = [
       { name: "العملاء", value: clientsCount, color: "#10b981" },
@@ -224,10 +233,18 @@ const getBestSellers = async (req: any, res: Response, next: NextFunction) => {
     const parsedLimit = parseInt(limit as string) || 10;
     const safeLimit = Math.min(Math.max(1, parsedLimit), 50);
 
-    const bestSellers = await shopModel
+    const shops = await shopModel
       .find({ isActive: true })
-      .sort({ rating: -1, ratingCount: -1 })
-      .limit(safeLimit);
+      .populate("owner", "name email phone");
+
+    const bestSellers = shops
+      .map(recalculateShopRating)
+      .sort(
+        (left, right) =>
+          (right.rating || 0) - (left.rating || 0) ||
+          (right.ratingCount || 0) - (left.ratingCount || 0),
+      )
+      .slice(0, safeLimit);
 
     res.status(200).json({
       status: "success",

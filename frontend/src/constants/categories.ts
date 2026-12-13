@@ -1,43 +1,43 @@
 export const GLOBAL_CATEGORIES = [
     {
         name: "إلكترونيات",
-        image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=800&q=80",
         icon: "Smartphone"
     },
     {
-        name: "أزياء",
-        image: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=800&q=80",
+        name: "أزياء وموضة",
         icon: "Shirt"
     },
     {
-        name: "المنزل والمطبخ",
-        image: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=800&q=80",
+        name: "منزل ومطبخ",
         icon: "Home"
     },
     {
-        name: "صحة وجمال",
-        image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=80",
+        name: "عطور وجمال",
         icon: "Sparkles"
     },
     {
         name: "رياضة ولياقة",
-        image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80",
         icon: "Activity"
     },
     {
-        name: "ألعاب الأطفال",
-        image: "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=800&q=80",
+        name: "أطفال وألعاب",
         icon: "Gamepad2"
     },
     {
-        name: "عطور",
-        image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=800&q=80",
-        icon: "Droplet"
+        name: "ساعات ومجوهرات",
+        icon: "Watch"
     },
     {
-        name: "ساعات ومجوهرات",
-        image: "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=800&q=80",
-        icon: "Watch"
+        name: "ألعاب وقيمنق",
+        icon: "Gamepad2"
+    },
+    {
+        name: "ديكور وحرف تقليدية",
+        icon: "Lamp"
+    },
+    {
+        name: "كتب وقرطاسية",
+        icon: "BookOpen"
     }
 ];
 

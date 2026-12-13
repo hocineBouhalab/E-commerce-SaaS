@@ -2,30 +2,24 @@ import { Response, NextFunction } from "express";
 import cartModel from "../models/cartModel";
 import productModel from "../models/productModel";
 import appError from "../utils/appError";
+import mergeCart from "./mergeCart";
+import { REMOVED_PRODUCT_SLUGS } from "../constants/catalog";
+
+const resolveCart = async (req: any) => {
+  const userId = req.user?._id || req.user?.id;
+  const sessionId = req.sessionID;
+
+  if (userId) {
+    await mergeCart(sessionId, userId);
+    return cartModel.findOne({ user: userId });
+  }
+
+  return sessionId ? cartModel.findOne({ sessionId }) : null;
+};
 
 const getCart = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const userId = req.user?.id;
-    const sessionId = req.sessionID;
-
-    let cart;
-    if (userId) {
-      cart = await cartModel
-        .findOne({ user: userId })
-        .populate({
-          path: "items.product",
-          select: "name price discountPrice images stock",
-        })
-        .populate("items.shop", "orderMethod name");
-    } else if (sessionId) {
-      cart = await cartModel
-        .findOne({ sessionId: sessionId })
-        .populate({
-          path: "items.product",
-          select: "name price discountPrice images stock",
-        })
-        .populate("items.shop", "orderMethod name");
-    }
+    const cart = await resolveCart(req);
 
     if (!cart) {
       res.status(200).json({
@@ -41,10 +35,24 @@ const getCart = async (req: any, res: Response, next: NextFunction) => {
       return;
     }
 
+    await cart.populate([
+      {
+        path: "items.product",
+        select: "name price discountPrice images stock slug",
+      },
+      {
+        path: "items.shop",
+        select: "orderMethod name",
+      },
+    ]);
+
     // Filter out any orphaned items where the product was deleted
     const initialCount = cart.items.length;
     cart.items = cart.items.filter(
-      (item: any) => item.product !== null && item.product !== undefined
+      (item: any) =>
+        item.product !== null &&
+        item.product !== undefined &&
+        !REMOVED_PRODUCT_SLUGS.includes(item.product.slug),
     );
 
     if (cart.items.length !== initialCount) {
@@ -74,16 +82,13 @@ const getCart = async (req: any, res: Response, next: NextFunction) => {
 
 const removeFromCart = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const userId = req.user?.id;
-    const sessionId = req.sessionID;
     const productId = req.params.id;
 
     if (!productId) {
       return next(new appError("Product ID is required", 400));
     }
 
-    const query = userId ? { user: userId } : { sessionId: sessionId };
-    const cart = await cartModel.findOne(query);
+    const cart = await resolveCart(req);
 
     if (!cart) {
       return next(new appError("Cart not found", 404));
@@ -133,16 +138,13 @@ const updateCartItemQuantity = async (
   next: NextFunction
 ) => {
   try {
-    const userId = req.user?.id;
-    const sessionId = req.sessionID;
     const { action, productId } = req.body;
 
     if (!["increase", "decrease"].includes(action) || !productId) {
       return next(new appError("Action and productId are required", 400));
     }
 
-    const query = userId ? { user: userId } : { sessionId: sessionId };
-    const cart = await cartModel.findOne(query);
+    const cart = await resolveCart(req);
 
     if (!cart) {
       return next(new appError("Cart not found", 404));
@@ -210,11 +212,7 @@ const updateCartItemQuantity = async (
 
 const clearCart = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const userId = req.user?.id;
-    const sessionId = req.sessionID;
-    const query = userId ? { user: userId } : { sessionId: sessionId };
-
-    const cart = await cartModel.findOne(query);
+    const cart = await resolveCart(req);
     if (cart) {
       cart.items = [];
       cart.totalPrice = 0;

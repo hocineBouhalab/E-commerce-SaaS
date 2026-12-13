@@ -2,7 +2,6 @@ import rateLimit from "express-rate-limit";
 import { RedisStore } from "rate-limit-redis";
 import { redisClient } from "../utils/redis";
 
-// Graceful store helper: use Redis if available outside tests, fallback to memory
 const createRateLimitStore = (prefix: string) => {
   if (redisClient && process.env.NODE_ENV !== "test") {
     try {
@@ -24,6 +23,7 @@ export const apiLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: createRateLimitStore("api"),
+  passOnStoreError: true,
   message: {
     status: "fail",
     statusCode: 429,
@@ -39,6 +39,7 @@ export const authLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   store: createRateLimitStore("auth"),
+  passOnStoreError: true,
   message: {
     status: "fail",
     statusCode: 429,

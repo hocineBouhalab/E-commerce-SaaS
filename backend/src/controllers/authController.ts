@@ -1,9 +1,19 @@
 import jwt from "jsonwebtoken";
+import { Types } from "mongoose";
 import { Response, NextFunction, Request } from "express";
 import userModel from "../models/userModel";
 import appError from "../utils/appError";
 import { UserRole } from "../interfaces/IUser";
 import mergeCart from "./mergeCart";
+import logger from "../utils/logger";
+
+const mergeGuestCart = async (sessionId: string, userId: Types.ObjectId) => {
+  try {
+    await mergeCart(sessionId, userId);
+  } catch (error) {
+    logger.error("Failed to merge guest cart during authentication", error);
+  }
+};
 
 const createSendToken = async (
   user: any,
@@ -82,7 +92,7 @@ const register = async (req: Request, res: Response, next: NextFunction) => {
       vendorInfo: role === UserRole.VENDOR ? vendorInfo : undefined,
     });
 
-    await mergeCart(req.sessionID, newUser._id);
+    await mergeGuestCart(req.sessionID, newUser._id);
 
     await createSendToken(newUser, 201, res);
   } catch (error: Error | any) {
@@ -101,13 +111,7 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
       return next(new appError("Incorrect email or password", 401));
     }
 
-    if (req.sessionID) {
-      try {
-        await mergeCart(req.sessionID, findUser._id);
-      } catch (mergeErr) {
-        // Silently continue if merge fails so login is never blocked
-      }
-    }
+    await mergeGuestCart(req.sessionID, findUser._id);
 
     await createSendToken(findUser, 200, res);
   } catch (error) {

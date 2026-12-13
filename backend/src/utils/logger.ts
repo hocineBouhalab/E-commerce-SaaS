@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import winston from "winston";
 
 const levels = {
@@ -31,17 +32,27 @@ const format = winston.format.combine(
   ),
 );
 
+const isContainer = existsSync("/.dockerenv");
+const shouldWriteFileLogs =
+  process.env.NODE_ENV !== "production" &&
+  process.env.LOG_TO_FILE !== "false" &&
+  !isContainer;
+
 const transports = [
   new winston.transports.Console(),
-  new winston.transports.File({
-    filename: "logs/error.log",
-    level: "error",
-    format: winston.format.uncolorize(),
-  }),
-  new winston.transports.File({
-    filename: "logs/combined.log",
-    format: winston.format.uncolorize(),
-  }),
+  ...(shouldWriteFileLogs
+    ? [
+        new winston.transports.File({
+          filename: "logs/error.log",
+          level: "error",
+          format: winston.format.uncolorize(),
+        }),
+        new winston.transports.File({
+          filename: "logs/combined.log",
+          format: winston.format.uncolorize(),
+        }),
+      ]
+    : []),
 ];
 
 const logger = winston.createLogger({

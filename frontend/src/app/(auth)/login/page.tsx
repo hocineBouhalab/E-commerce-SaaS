@@ -23,6 +23,11 @@ export default function LoginPage() {
     try {
       const response = await authService.login(former.email, former.password);
       setUser(response);
+      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      if (redirect?.startsWith("/") && !redirect.startsWith("/login")) {
+        router.push(redirect);
+        return;
+      }
       const role = response.role;
       if (role === UserRole.ADMIN) router.push("/admin/dashboard");
       else if (role === UserRole.VENDOR) router.push("/vendor/dashboard");

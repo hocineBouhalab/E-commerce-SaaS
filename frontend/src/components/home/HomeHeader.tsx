@@ -12,9 +12,17 @@ import {
   UserRound,
   Package,
   LogOut,
+  SlidersHorizontal,
 } from "lucide-react";
 import { GLOBAL_CATEGORIES } from "@/constants/categories";
 import { UserRole } from "@/interfaces/IUserStore";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface HomeHeaderProps {
   user: any;
@@ -119,18 +127,38 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               className="min-w-0 flex-1 bg-transparent px-4 py-3 text-sm outline-none text-slate-800"
             />
 
-            <select
-              value={category}
-              onChange={(e) => onCategoryChange(e.target.value)}
-              className="hidden border-x bg-transparent px-3 text-sm outline-none md:block text-slate-700"
-            >
-              <option value="الكل">الكل</option>
-              {GLOBAL_CATEGORIES.map((item: any) => (
-                <option key={item.name} value={item.name}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
+            <Select value={category} onValueChange={onCategoryChange}>
+              <SelectTrigger
+                aria-label="تصفية المنتجات حسب الفئة"
+                className="hidden h-auto min-w-[150px] justify-between gap-2 rounded-none border-x border-y-0 border-slate-200 bg-white px-3 py-0 text-xs font-bold text-slate-700 shadow-none focus:ring-0 md:flex"
+              >
+                <span className="flex items-center gap-2">
+                  <SlidersHorizontal size={15} className="text-emerald-700" />
+                  <SelectValue placeholder="كل الفئات" />
+                </span>
+              </SelectTrigger>
+              <SelectContent
+                align="end"
+                dir="rtl"
+                className="max-h-80 min-w-[210px] rounded-xl border-slate-200 bg-white p-1.5 shadow-xl"
+              >
+                <SelectItem
+                  value="الكل"
+                  className="rounded-lg py-2.5 text-sm focus:bg-emerald-50 focus:text-emerald-800"
+                >
+                  كل الفئات
+                </SelectItem>
+                {GLOBAL_CATEGORIES.map((item) => (
+                  <SelectItem
+                    key={item.name}
+                    value={item.name}
+                    className="rounded-lg py-2.5 text-sm focus:bg-emerald-50 focus:text-emerald-800"
+                  >
+                    {item.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
             <button
               onClick={() =>

@@ -1,4 +1,4 @@
-/// <reference types="jest" />
+///<reference types="jest" />
 import mongoose from "mongoose";
 import request from "supertest";
 import jwt from "jsonwebtoken";
@@ -10,6 +10,7 @@ import cartModel from "../src/models/cartModel";
 import orderModel from "../src/models/orderModel";
 import { UserRole } from "../src/interfaces/IUser";
 import { OrderMethod } from "../src/interfaces/IShop";
+import { OrderStatus } from "../src/interfaces/ICart";
 
 describe("🏥 Health & Core API Tests", () => {
   jest.setTimeout(45000);
@@ -61,6 +62,94 @@ describe("🏥 Health & Core API Tests", () => {
 
     expect([404, 400, 200]).toContain(res.status);
     expect(res.body).toHaveProperty("status");
+  });
+
+  it("should preserve guest cart updates before and after registration", async () => {
+    const suffix = Date.now();
+    const products = await productModel.create([
+      {
+        shop: new mongoose.Types.ObjectId(),
+        name: `Guest cart product one ${suffix}`,
+        tagline: "Guest cart merge test",
+        description: "Product used to verify cart transfer during registration",
+        price: 2500,
+        category: "test",
+        stock: 5,
+        images: ["/placeholder.png"],
+      },
+      {
+        shop: new mongoose.Types.ObjectId(),
+        name: `Guest cart product two ${suffix}`,
+        tagline: "Guest cart merge test",
+        description: "Second product used to verify cart transfer",
+        price: 3500,
+        category: "test",
+        stock: 5,
+        images: ["/placeholder.png"],
+      },
+    ]);
+    const agent = request.agent(app);
+    const email = `guest-cart-${suffix}@example.com`;
+    const phone = `+213${String(suffix).slice(-9)}`;
+
+    try {
+      const firstAddRes = await agent
+        .post("/api/v1/cart/add")
+        .set("Origin", "http://localhost:3000")
+        .send({ productId: products[0]._id.toString(), quantity: 1 });
+      const sessionCookie = firstAddRes.headers["set-cookie"]?.join(";") || "";
+      expect(sessionCookie).toContain("connect.sid");
+      expect(sessionCookie.toLowerCase()).toContain("samesite=lax");
+      expect(sessionCookie.toLowerCase()).not.toContain("secure");
+
+      const secondAddRes = await agent
+        .post("/api/v1/cart/add")
+        .send({ productId: products[1]._id.toString(), quantity: 1 });
+      expect(firstAddRes.status).toBe(200);
+      expect(secondAddRes.status).toBe(200);
+
+      const guestUpdateRes = await agent
+        .patch("/api/v1/cart/update")
+        .send({ action: "increase", productId: products[0]._id.toString() });
+      expect(guestUpdateRes.status).toBe(200);
+
+      const registerRes = await agent
+        .post("/api/v1/auth/register")
+        .send({
+          name: "Guest Cart User",
+          email,
+          password: "Password123",
+          phone,
+          role: UserRole.CLIENT,
+        });
+
+      expect(registerRes.status).toBe(201);
+      const user = await userModel.findOne({ email });
+      expect(user).not.toBeNull();
+
+      const authenticatedUpdateRes = await agent
+        .patch("/api/v1/cart/update")
+        .send({ action: "increase", productId: products[1]._id.toString() });
+      expect(authenticatedUpdateRes.status).toBe(200);
+
+      const userCart = await cartModel.findOne({ user: user?._id });
+      expect(userCart?.items).toHaveLength(2);
+      expect(
+        userCart?.items.map((item) => item.product.toString()).sort(),
+      ).toEqual(products.map((item) => item._id.toString()).sort());
+      expect(
+        userCart?.items.every((item) => item.quantity === 2),
+      ).toBe(true);
+      expect(userCart?.sessionId).toBeUndefined();
+    } finally {
+      await cartModel.deleteMany({
+        "items.product": { $in: products.map((item) => item._id) },
+      });
+      await productModel.deleteMany({
+        _id: { $in: products.map((item) => item._id) },
+      });
+      await userModel.deleteOne({ email });
+    }
   });
 
   it("DELETE /api/v1/cart/delete/:id and PATCH /api/v1/cart/update should allow guest to remove or decrease item to 0", async () => {
@@ -191,6 +280,87 @@ describe("🏥 Health & Core API Tests", () => {
     await productModel.deleteOne({ _id: product._id });
     await shopModel.deleteOne({ _id: shop._id });
     await userModel.deleteOne({ _id: user._id });
+  });
+
+  it("POST /api/v1/shops/add-review/:shopId should accept only one review after a delivered order", async () => {
+    const suffix = Date.now();
+    const user = await userModel.create({
+      name: `Reviewer ${suffix}`,
+      email: `reviewer-${suffix}@example.com`,
+      password: "Password123",
+      phone: `+213${String(suffix).slice(-9)}`,
+      role: UserRole.CLIENT,
+    });
+    const shop = await shopModel.create({
+      name: `Review Shop ${suffix}`,
+      description: "Shop used to test verified reviews",
+      owner: user._id,
+    });
+    const product = await productModel.create({
+      shop: shop._id,
+      name: `Review Product ${suffix}`,
+      tagline: "Review test product",
+      description: "Product used to verify delivered-order reviews",
+      price: 1000,
+      category: "test",
+      stock: 5,
+      images: ["/placeholder.png"],
+    });
+    const token = jwt.sign(
+      { id: user._id, role: user.role, email: user.email, phone: user.phone },
+      process.env.JWT_SECRET as string,
+      { expiresIn: process.env.JWT_EXPIRES_IN || "15m" },
+    );
+    let orderId: mongoose.Types.ObjectId | undefined;
+
+    try {
+      const reviewUrl = `/api/v1/shops/add-review/${shop._id}`;
+      const reviewData = { rating: 4, comment: "The order arrived as expected." };
+      const beforeDelivery = await request(app)
+        .post(reviewUrl)
+        .set("Cookie", [`accessToken=${token}`])
+        .send(reviewData);
+
+      expect(beforeDelivery.status).toBe(403);
+
+      const [order] = await orderModel.create([{
+        user: user._id,
+        shop: shop._id,
+        items: [{
+          product: product._id,
+          shop: shop._id,
+          quantity: 1,
+          price: product.price,
+        }],
+        shippingAddress: {
+          fullName: user.name,
+          phone: user.phone,
+          wilaya: "Algiers",
+          baladiya: "Center",
+        },
+        totalAmount: product.price,
+        status: OrderStatus.DELIVERED,
+      }]);
+      orderId = order._id;
+
+      const firstReview = await request(app)
+        .post(reviewUrl)
+        .set("Cookie", [`accessToken=${token}`])
+        .send(reviewData);
+      expect(firstReview.status).toBe(201);
+      expect(firstReview.body.data.review.verifiedPurchase).toBe(true);
+
+      const duplicateReview = await request(app)
+        .post(reviewUrl)
+        .set("Cookie", [`accessToken=${token}`])
+        .send(reviewData);
+      expect(duplicateReview.status).toBe(409);
+    } finally {
+      if (orderId) await orderModel.deleteOne({ _id: orderId });
+      await productModel.deleteOne({ _id: product._id });
+      await shopModel.deleteOne({ _id: shop._id });
+      await userModel.deleteOne({ _id: user._id });
+    }
   });
 
   it("POST /api/v1/orders/create-order should decompose multi-shop cart into separate orders, deduct stock, and clear cart", async () => {

@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { Star } from "lucide-react";
+import { formatImageUrl } from "@/lib/imageHelper";
 
 interface ShopCardProps {
   shop: {
@@ -28,7 +29,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({ shop }) => {
           <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-slate-50 bg-slate-100 shadow-sm transition duration-500 group-hover:scale-110 group-hover:border-emerald-100">
             {shop.settings?.branding?.logo ? (
               <img
-                src={shop.settings.branding.logo}
+                src={formatImageUrl(shop.settings.branding.logo)}
                 alt={shop.name}
                 className="h-full w-full object-cover"
               />
@@ -49,13 +50,17 @@ export const ShopCard: React.FC<ShopCardProps> = ({ shop }) => {
         </div>
 
         <div>
-          <div className="mt-4 flex items-center justify-center gap-1 text-sm font-bold text-amber-500">
-            <Star size={16} className="fill-amber-400 text-amber-400" />
-            <span>{shop.rating?.toFixed(1) || "5.0"}</span>
-            <span className="text-xs text-slate-400 font-normal">
-              ({shop.ratingCount || 0} تقييم)
-            </span>
-          </div>
+          {shop.ratingCount ? (
+            <div className="mt-4 flex items-center justify-center gap-1 text-sm font-bold text-amber-500">
+              <Star size={16} className="fill-amber-400 text-amber-400" />
+              <span>{shop.rating?.toFixed(1) || "0.0"}</span>
+              <span className="text-xs text-slate-400 font-normal">
+                ({shop.ratingCount} تقييم)
+              </span>
+            </div>
+          ) : (
+            <p className="mt-4 text-xs text-slate-400">لا توجد تقييمات بعد</p>
+          )}
 
           <div className="mt-4 w-full rounded-xl bg-slate-50 py-2 text-xs font-bold text-slate-600 transition group-hover:bg-emerald-50 group-hover:text-emerald-700">
             زيارة المتجر

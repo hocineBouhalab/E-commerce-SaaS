@@ -1,6 +1,6 @@
+import "dotenv/config";
 import http from "http";
 import express from "express";
-import dotenv from "dotenv";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
@@ -25,10 +25,9 @@ import adminRouter from "./routes/adminRouter";
 import orderRouter from "./routes/orderRouter";
 import messagesRouter from "./routes/messagesRouter";
 
-dotenv.config();
-
 const app = express();
 const server = http.createServer(app);
+app.set("trust proxy", process.env.NODE_ENV === "production" ? 1 : false);
 
 // 1. Initialize Real-Time WebSockets
 initSocket(server);
@@ -91,11 +90,25 @@ app.use(
     cookie: {
       maxAge: 14 * 24 * 60 * 60 * 1000,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: "auto",
       sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     },
   }),
 );
+
+app.use((req, _res, next) => {
+  const origin = req.get("origin") || "";
+  const isLocalOrigin =
+    /^https?:\/\/(?:localhost|127(?:\.\d{1,3}){3}|\[::1\])(?::\d+)?$/i.test(
+      origin,
+    );
+
+  if (isLocalOrigin && req.session) {
+    req.session.cookie.sameSite = "lax";
+  }
+
+  next();
+});
 
 // 8. Health Check Route (supports both internal /health and Nginx proxied /api/health)
 app.get(["/health", "/api/health"], (req, res) => {

@@ -29,8 +29,6 @@ export default function HomePage() {
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<any[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [, setError] = useState<string | null>(null);
 
   const normalizeCartItems = (items: any[] = []) => {
     const map = new Map<string, any>();
@@ -71,7 +69,6 @@ export default function HomePage() {
 
   // Platform Data
   const [allProducts, setAllProducts] = useState<IProduct[]>([]);
-  const [products, setProducts] = useState<IProduct[]>([]);
   const [deals, setDeals] = useState<IProduct[]>([]);
   const [newArrivals, setNewArrivals] = useState<IProduct[]>([]);
   const [topShops, setTopShops] = useState<any[]>([]);
@@ -83,30 +80,34 @@ export default function HomePage() {
   });
 
   // Initial Data Fetching
-  const fetchInitialData = async () => {
-    setLoading(true);
-    try {
-      const [catalogRes, statsRes, dealsRes, newArrRes, topShopsRes] =
-        await Promise.all([
-          productsService.getAllProducts("", "", 100),
-          productsService.getPlatformStats(),
-          productsService.getDealsProducts(),
-          productsService.getNewArrivals(10),
-          vendorService.getTopShops(10),
-        ]);
-
-      setAllProducts(catalogRes || []);
-      setProducts(catalogRes || []);
-      setStats(statsRes || {});
-      setDeals(dealsRes || []);
-      setNewArrivals(newArrRes || []);
-      setTopShops(topShopsRes || []);
-    } catch (err: any) {
-      console.error("Failed to fetch initial home data:", err);
-      setError(err.message || "Failed to fetch data");
-    } finally {
-      setLoading(false);
-    }
+  const fetchInitialData = () => {
+    productsService
+      .getAllProducts("", "", 100)
+      .then((catalog) =>
+        setAllProducts(
+          (catalog || []).filter(
+            (product: IProduct) =>
+              product.slug !== "luxury-turkish-evening-dress",
+          ),
+        ),
+      )
+      .catch((err) => console.error("Failed to fetch product catalog:", err));
+    productsService
+      .getPlatformStats()
+      .then((platformStats) => setStats(platformStats || {}))
+      .catch((err) => console.error("Failed to fetch platform stats:", err));
+    productsService
+      .getDealsProducts()
+      .then((products) => setDeals(products || []))
+      .catch((err) => console.error("Failed to fetch deals:", err));
+    productsService
+      .getNewArrivals(10)
+      .then((products) => setNewArrivals(products || []))
+      .catch((err) => console.error("Failed to fetch new arrivals:", err));
+    vendorService
+      .getTopShops(10)
+      .then((shops) => setTopShops(shops || []))
+      .catch((err) => console.error("Failed to fetch top shops:", err));
   };
 
   useEffect(() => {
@@ -114,35 +115,9 @@ export default function HomePage() {
     fetchCart();
   }, []);
 
-  // Debounced search / category filter
-  useEffect(() => {
-    const delayDebounceFn = setTimeout(async () => {
-      if (search || category) {
-        setLoading(true);
-        try {
-          const res = await productsService.getAllProducts(
-            search,
-            category === "الكل" ? "" : category,
-            100
-          );
-          setProducts(res || []);
-        } catch (err) {
-          console.error("Error filtering products:", err);
-        } finally {
-          setLoading(false);
-        }
-      } else {
-        setProducts(allProducts);
-      }
-    }, 300);
-
-    return () => clearTimeout(delayDebounceFn);
-  }, [search, category, allProducts]);
-
-  // Memoized filter for local immediate response
+  // Filter the already loaded catalog locally to avoid a request on every keystroke.
   const filteredProducts = useMemo(() => {
-    const source = allProducts.length > 0 ? allProducts : products;
-    return source.filter((product: IProduct) => {
+    return allProducts.filter((product: IProduct) => {
       const matchesCategory =
         category === "الكل" || product.category === category;
       const matchesSearch =
@@ -153,33 +128,14 @@ export default function HomePage() {
           product.description.toLowerCase().includes(search.toLowerCase()));
       return matchesCategory && matchesSearch;
     });
-  }, [category, search, allProducts, products]);
+  }, [category, search, allProducts]);
 
   // Cart Handlers
   const handleAddToCart = async (product: IProduct) => {
     const productId = product._id;
-
     try {
-      setCart((current) => {
-        const updated = [...current];
-        const existingIndex = updated.findIndex(
-          (item) => (item.product?._id || item.product?.id) === productId
-        );
-
-        if (existingIndex >= 0) {
-          updated[existingIndex] = {
-            ...updated[existingIndex],
-            quantity: Number(updated[existingIndex].quantity || 0) + 1,
-          };
-          return normalizeCartItems(updated);
-        }
-
-        return normalizeCartItems([...updated, { product, quantity: 1 }]);
-      });
-
       const response = await cartService.addToCart(productId, 1);
-      const cartItems = response?.items || [];
-      setCart(normalizeCartItems(cartItems));
+      setCart(normalizeCartItems(response?.items || []));
     } catch (err: any) {
       console.error("Failed to add product to cart:", err);
       await fetchCart();
@@ -191,25 +147,8 @@ export default function HomePage() {
     productId: string
   ) => {
     try {
-      setCart((current) =>
-        normalizeCartItems(
-          current
-            .map((item) => {
-              const id = item.product?._id || item.product?.id;
-              if (id === productId) {
-                const nextQty = action === "increase" ? item.quantity + 1 : item.quantity - 1;
-                return nextQty > 0 ? { ...item, quantity: nextQty } : null;
-              }
-              return item;
-            })
-            .filter(Boolean)
-        )
-      );
-
       const response = await cartService.updateCartItem(action, productId);
-      if (response?.items) {
-        setCart(normalizeCartItems(response.items));
-      }
+      setCart(normalizeCartItems(response?.items || []));
     } catch (err: any) {
       console.error("Failed to update cart quantity:", err);
       await fetchCart();
@@ -218,22 +157,8 @@ export default function HomePage() {
 
   const handleRemoveCartItem = async (productId: string) => {
     try {
-      setCart((current) =>
-        normalizeCartItems(
-          current.filter((item) => {
-            const id =
-              item.product?._id ||
-              item.product?.id ||
-              (typeof item.product === "string" ? item.product : item?._id);
-            return id !== productId;
-          })
-        )
-      );
-
       const response = await cartService.removeCartItem(productId);
-      if (response?.items) {
-        setCart(normalizeCartItems(response.items));
-      }
+      setCart(normalizeCartItems(response?.items || []));
     } catch (err: any) {
       console.error("Failed to remove cart item:", err);
       await fetchCart();
@@ -279,7 +204,7 @@ export default function HomePage() {
       <CategoriesSection
         selectedCategory={category}
         onSelectCategory={setCategory}
-        products={allProducts.length > 0 ? allProducts : products}
+        products={allProducts}
       />
 
       {/* 5. Main Catalog / Search Results */}

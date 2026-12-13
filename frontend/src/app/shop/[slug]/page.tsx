@@ -42,7 +42,6 @@ const navItems = [
   { id: "products", label: "المنتجات" },
   { id: "services", label: "الخدمات" },
   { id: "reviews", label: "التقييمات" },
-  { id: "faq", label: "أسئلة شائعة" },
   { id: "contact", label: "التواصل" },
 ];
 
@@ -92,9 +91,10 @@ function SellerStorefront() {
   const { slug } = useParams();
   const [contactForm, setContactForm] = useState({ senderName: "", senderPhone: "", message: "" });
 
-  const [reviewForm, setReviewForm] = useState({ name: "", comment: "", rating: 5 });
+  const [reviewForm, setReviewForm] = useState({ comment: "", rating: 5 });
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [reviewSuccess, setReviewSuccess] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
   const [localReviews, setLocalReviews] = useState<any[]>([]);
 
   const fetchShopBySlug = async () => {
@@ -142,31 +142,19 @@ function SellerStorefront() {
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmittingReview(true);
+    setReviewError(null);
     try {
       const response = await vendorService.addReview(shop?._id || "", reviewForm);
+      setLocalReviews((reviews) => [response, ...reviews]);
       setReviewSuccess(true);
-      setReviewForm({ name: "", comment: "", rating: 5 });
+      setReviewForm({ comment: "", rating: 5 });
       setTimeout(() => setReviewSuccess(false), 3000);
     } catch (error: Error | any) {
-      throw new Error(error.response.data.message || "failed to add review");
+      setReviewError(error.message || "فشل إرسال التقييم");
     } finally {
       setIsSubmittingReview(false);
     }
   };
-
-  const fetchReviews = async () => {
-    try {
-      const response = await vendorService.getReviews(shop?._id || "");
-      setLocalReviews(response);
-    } catch (error) {
-      // silently ignore review fetch errors
-    }
-  }
-  useEffect(() => {
-    if (shop?._id) {
-      fetchReviews();
-    }
-  }, [shop?._id]);
 
 
   const seller: Shop | null = shop;
@@ -188,8 +176,14 @@ function SellerStorefront() {
       <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between gap-4">
           <a href="#top" className="flex items-center gap-3">
-            <span className="bg-emerald-900 text-white flex h-10 w-10 items-center justify-center rounded-full font-display text-lg font-bold">
-              {seller.settings.branding.logo || seller.name.charAt(0).toUpperCase()}
+            <span className="bg-emerald-900 text-white flex h-10 w-10 items-center justify-center overflow-hidden rounded-full font-display text-lg font-bold">
+              {seller.settings.branding.logo ? (
+                <img
+                  src={formatImageUrl(seller.settings.branding.logo)}
+                  alt={`${seller.name} logo`}
+                  className="h-full w-full object-cover"
+                />
+              ) : seller.name.charAt(0).toUpperCase()}
             </span>
             <span className="leading-tight">
               <span className="block font-display text-base font-bold">{seller.name}</span>
@@ -198,7 +192,9 @@ function SellerStorefront() {
           </a>
 
           <nav className="hidden items-center gap-1 md:flex">
-            {navItems.map((item) => (
+            {[...navItems, ...(seller.settings.branding.showFaqs && seller.faqs?.length
+              ? [{ id: "faq", label: "أسئلة شائعة" }]
+              : [])].map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
@@ -425,7 +421,9 @@ function SellerStorefront() {
         <SectionHeading
           eyebrow="آراء الزبائن"
           title="ماذا يقول عملاؤنا"
-          subtitle={`متوسط ${seller.rating || 5} من 5 بناءً على ${localReviews.length || seller.ratingCount || 0} تقييم`}
+          subtitle={localReviews.length
+            ? `متوسط ${(localReviews.reduce((sum, review) => sum + review.rating, 0) / localReviews.length).toFixed(1)} من 5 بناءً على ${localReviews.length} تقييم`
+            : "لا توجد تقييمات موثّقة بعد"}
         />
 
         <div className="mt-12 grid gap-8 lg:grid-cols-3">
@@ -433,24 +431,14 @@ function SellerStorefront() {
           <div className="lg:col-span-1">
             <form onSubmit={handleReviewSubmit} className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8 shadow-sm h-fit sticky top-24">
               <h3 className="font-display text-xl font-bold text-slate-900 mb-6 text-center sm:text-start">أضف تقييمك للمتجر</h3>
+              <p className="mb-5 text-sm leading-6 text-slate-500">
+                يتطلب التقييم تسجيل الدخول ووجود طلب مستلم من هذا المتجر.
+              </p>
 
               <div className="space-y-5">
                 <div>
                   <label className="block text-sm font-bold text-slate-900 mb-3 text-center sm:text-start">ما هو تقييمك لتجربتك؟</label>
                   <InteractiveStars rating={reviewForm.rating} setRating={(r) => setReviewForm({ ...reviewForm, rating: r })} />
-                </div>
-
-                <div>
-                  <label htmlFor="shopReviewerName" className="block text-sm font-bold text-slate-900 mb-2">الاسم</label>
-                  <Input
-                    id="shopReviewerName"
-                    type="text"
-                    required
-                    value={reviewForm.name}
-                    onChange={e => setReviewForm({ ...reviewForm, name: e.target.value })}
-                    placeholder="الاسم الكريم"
-                    className="bg-slate-50 border-slate-200 focus-visible:ring-emerald-500 rounded-xl"
-                  />
                 </div>
 
                 <div>
@@ -472,6 +460,11 @@ function SellerStorefront() {
 
                 {reviewSuccess && (
                   <p className="text-sm text-emerald-600 font-bold text-center mt-2 bg-emerald-50 p-2 rounded-lg">شكراً لك! تم إضافة تقييمك بنجاح.</p>
+                )}
+                {reviewError && (
+                  <p role="alert" className="text-sm text-red-600 font-bold text-center mt-2 bg-red-50 p-2 rounded-lg">
+                    {reviewError}
+                  </p>
                 )}
               </div>
             </form>
@@ -498,7 +491,10 @@ function SellerStorefront() {
                       </span>
                       <span>
                         <span className="block text-base font-bold text-slate-900">{review.name}</span>
-                        <span className="block text-sm font-medium text-slate-500">{new Date(review.createdAt as Date).toDateString()}</span>
+                        <span className="block text-sm font-medium text-slate-500">
+                          {new Date(review.createdAt as Date).toDateString()}
+                          {review.verifiedPurchase ? " · عملية شراء موثّقة" : ""}
+                        </span>
                       </span>
                     </figcaption>
                   </figure>
@@ -510,26 +506,7 @@ function SellerStorefront() {
       </section>
 
       {/* ===== FAQ ===== */}
-      <section id="faq" className="border-y border-slate-200 bg-slate-50 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
-          <SectionHeading eyebrow="مساعدة" title="أسئلة شائعة" subtitle="أجوبة سريعة لأكثر الأسئلة تكراراً" />
-          <Accordion type="single" collapsible className="mt-10 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-            {seller.faqs?.map((item, i) => (
-              <AccordionItem key={item.name} value={`item-${i}`} className="border-slate-100 px-6">
-                <AccordionTrigger className="text-right font-display text-lg font-bold text-slate-900 py-6 hover:text-emerald-700 hover:no-underline">
-                  {item.name}
-                </AccordionTrigger>
-                <AccordionContent className="text-base leading-relaxed text-slate-600 pb-6">
-                  {item.value}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
-      </section>
-
-      {/* ===== Store FAQs ===== */}
-      {seller.faqs && seller.faqs.length > 0 && (
+      {seller.settings.branding.showFaqs && seller.faqs && seller.faqs.length > 0 && (
         <section id="faq" className="bg-slate-50 border-t border-slate-200 py-20">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeading
@@ -538,7 +515,7 @@ function SellerStorefront() {
               subtitle="إجابات سريعة على أكثر الأسئلة شيوعاً حول متجرنا وخدماتنا"
             />
             <Accordion type="single" collapsible className="mt-12 space-y-4">
-              {seller.faqs.map((faq: any, idx: number) => (
+              {seller.faqs.map((faq, idx) => (
                 <AccordionItem key={idx} value={`faq-${idx}`} className="bg-white rounded-2xl border border-slate-200 shadow-sm px-6 overflow-hidden">
                   <AccordionTrigger className="text-base font-bold text-slate-800 hover:text-emerald-700 py-5 hover:no-underline">
                     {faq.name}
@@ -688,8 +665,14 @@ function SellerStorefront() {
       <footer className="bg-white border-t border-slate-200 text-slate-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-900 font-display text-xl font-bold text-white">
-              {seller.settings.branding.logo || seller.name.charAt(0).toUpperCase()}
+            <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-emerald-900 font-display text-xl font-bold text-white">
+              {seller.settings.branding.logo ? (
+                <img
+                  src={formatImageUrl(seller.settings.branding.logo)}
+                  alt={`${seller.name} logo`}
+                  className="h-full w-full object-cover"
+                />
+              ) : seller.name.charAt(0).toUpperCase()}
             </span>
             <span>
               <span className="block font-display text-lg font-bold text-slate-900">{seller.name}</span>
@@ -697,7 +680,9 @@ function SellerStorefront() {
             </span>
           </div>
           <nav className="flex flex-wrap gap-6 text-sm font-bold text-slate-600">
-            {navItems.map((item) => (
+            {[...navItems, ...(seller.settings.branding.showFaqs && seller.faqs?.length
+              ? [{ id: "faq", label: "أسئلة شائعة" }]
+              : [])].map((item) => (
               <a key={item.id} href={`#${item.id}`} className="hover:text-emerald-700 transition-colors">
                 {item.label}
               </a>

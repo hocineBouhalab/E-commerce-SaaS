@@ -1,4 +1,5 @@
 import productModel from "../models/productModel";
+import { REMOVED_PRODUCT_SLUGS } from "../constants/catalog";
 import { Response, NextFunction } from "express";
 import appError from "../utils/appError";
 import shopModel from "../models/shopModel";
@@ -82,7 +83,10 @@ const getProductById = async (req: any, res: Response, next: NextFunction) => {
     if (!id) {
       return next(new appError("Product id is required", 400));
     }
-    const product = await productModel.findById(id);
+    const product = await productModel.findOne({
+      _id: id,
+      slug: { $nin: REMOVED_PRODUCT_SLUGS },
+    });
     if (!product) {
       return next(new appError("Product not found", 404));
     }
@@ -112,7 +116,10 @@ const getShopProducts = async (req: any, res: Response, next: NextFunction) => {
     const skip = (page - 1) * limit;
 
     const products = await productModel
-      .find({ shop: shopId })
+      .find({
+        shop: shopId,
+        slug: { $nin: REMOVED_PRODUCT_SLUGS },
+      })
       .skip(skip)
       .limit(limit)
       .sort({ createdAt: -1 });
@@ -142,7 +149,10 @@ const getProducts = async (req: any, res: Response, next: NextFunction) => {
 
     const { category, search } = req.query;
 
-    let filter: any = { isActive: true };
+    let filter: any = {
+      isActive: true,
+      slug: { $nin: REMOVED_PRODUCT_SLUGS },
+    };
 
     if (category === "الكل" || category === "all" ? null : category) {
       filter.category = category;
@@ -337,7 +347,9 @@ const getProductReviews = async (
 
 const getCategories = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const categories = await productModel.distinct("category");
+    const categories = await productModel.distinct("category", {
+      slug: { $nin: REMOVED_PRODUCT_SLUGS },
+    });
     res.status(200).json({
       status: "success",
       data: {
@@ -365,6 +377,7 @@ const getDealsProducts = async (
             ],
           },
           { isActive: true },
+          { slug: { $nin: REMOVED_PRODUCT_SLUGS } },
         ],
       })
       .sort({ createdAt: -1 })
@@ -394,6 +407,7 @@ const getNewArrivals = async (req: any, res: Response, next: NextFunction) => {
       .find({
         isActive: true,
         createdAt: { $gte: date30DaysAgo },
+        slug: { $nin: REMOVED_PRODUCT_SLUGS },
       })
       .sort({ createdAt: -1 })
       .limit(safeLimit);

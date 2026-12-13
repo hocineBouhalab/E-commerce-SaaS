@@ -16,7 +16,7 @@ export const StatsSection: React.FC<StatsSectionProps> = ({ stats }) => {
     { number: `${stats?.totalProducts || "2,500+"}`, label: "منتج متوفر" },
     { number: `${stats?.totalCustomers || "10,000+"}`, label: "عميل سعيد" },
     { number: `${stats?.totalShops || "350+"}`, label: "متجر شريك" },
-    { number: `${stats?.avgRating?.toFixed(1) || "4.9"}/5`, label: "متوسط التقييم" },
+    { number: `${stats?.avgRating ? `${stats.avgRating.toFixed(1)}/5` : "—"}`, label: "متوسط تقييمات المتاجر" },
   ];
 
   return (

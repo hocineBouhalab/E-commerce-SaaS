@@ -9,6 +9,12 @@ export const createShopSchema = z.object({
 export const updateShopSettingsSchema = z.object({
   tagline: z.string().optional(),
   description: z.string().optional(),
+  faqs: z.array(
+    z.object({
+      name: z.string().trim().min(1),
+      value: z.string().trim().min(1),
+    }),
+  ).optional(),
   settings: z
     .object({
       branding: z

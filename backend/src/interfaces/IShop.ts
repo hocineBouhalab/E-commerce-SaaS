@@ -19,9 +19,11 @@ export enum currency {
 }
 
 export interface IReviews {
+  user?: mongoose.Types.ObjectId;
   name: string;
   comment: string;
   rating: number;
+  verifiedPurchase?: boolean;
   createdAt: Date;
 }
 
