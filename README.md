@@ -2,7 +2,7 @@
 
 A multi-vendor e-commerce platform for the Algerian market, with shops, carts, checkout, order management, real-time notifications, and role-based dashboards.
 
-![Main project screenshot](docs/images/main-screen.webp)
+![Main project screenshot](docs/images/main-screen.png)
 
 ## Live Demo
 - Demo: [https://ecomart.nexustec.xyz](https://ecomart.nexustec.xyz/)
@@ -22,10 +22,10 @@ A multi-vendor e-commerce platform for the Algerian market, with shops, carts, c
 
 | Screen | Description |
 |---|---|
-| `docs/images/main-screen.webp` | Main marketplace screen. |
-| `docs/images/dashboard.webp` | Vendor or admin dashboard for managing the platform. |
-| `docs/images/checkout.webp` | Multi-vendor checkout and shipping flow. |
-| `docs/images/product-page.webp` | Product details and purchasing screen. |
+| `docs/images/main-screen.png` | Main marketplace screen. |
+| `docs/images/dashboard.png` | Vendor or admin dashboard for managing the platform. |
+| `docs/images/checkout.png` | Multi-vendor checkout and shipping flow. |
+| `docs/images/product-page.png` | Product details and purchasing screen. |
 
 > Replace these placeholder paths with final optimized screenshots in WebP format.
 
