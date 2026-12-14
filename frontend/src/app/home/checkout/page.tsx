@@ -319,7 +319,7 @@ export default function CheckoutPage() {
                     {/* Wilaya Selection */}
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-2">
-                        الولاية (58 ولاية) <span className="text-rose-500">*</span>
+                        الولاية (69 ولاية) <span className="text-rose-500">*</span>
                       </label>
                       <div className="relative">
                         <select

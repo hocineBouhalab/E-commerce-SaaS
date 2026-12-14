@@ -1,3 +1,5 @@
+name: ecom_saas
+
 services:
   # -------------------------------------------------------------
   # 1. Redis In-Memory Cache & Distributed Rate Limiting

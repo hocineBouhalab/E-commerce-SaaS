@@ -5,8 +5,8 @@ A multi-vendor e-commerce platform for the Algerian market, with shops, carts, c
 ![Main project screenshot](docs/images/main-screen.webp)
 
 ## Live Demo
-- Demo: [To be added]
-- Case study: [PORTFOLIO_CASE_STUDY.md](PORTFOLIO_CASE_STUDY.md)
+- Demo: [https://ecomart.nexustec.xyz](https://ecomart.nexustec.xyz/)
+- Case study: Not published yet
 - Status: MVP
 
 ## Features

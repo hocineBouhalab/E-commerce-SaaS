@@ -10,9 +10,9 @@ export const createOrderSchema = z.object({
     wilaya: z.string().min(1, "الولاية مطلوبة"),
     baladiya: z.string().min(1, "البلدية مطلوبة"),
     addressDetail: z.string().optional(),
-    shippingType: z.nativeEnum(ShippingType).optional().default(ShippingType.HOME),
+    shippingType: z.nativeEnum(ShippingType).default(ShippingType.HOME),
   }),
-  paymentMethod: z.nativeEnum(OrderMethod).optional().default(OrderMethod.COD),
+  paymentMethod: z.nativeEnum(OrderMethod).default(OrderMethod.COD),
 });
 
 export const updateOrderStatusSchema = z.object({
