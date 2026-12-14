@@ -55,6 +55,41 @@ describe("🏥 Health & Core API Tests", () => {
     expect(res.body).toHaveProperty("errors");
   });
 
+  it("POST /api/v1/auth/logout should clear auth cookies for the current agent", async () => {
+    const suffix = Date.now();
+    const email = `logout-${suffix}@example.com`;
+    const user = await userModel.create({
+      name: "Logout Test User",
+      email,
+      password: "Password123",
+      phone: `+213${String(suffix).slice(-9)}`,
+      role: UserRole.CLIENT,
+    });
+    const agent = request.agent(app);
+
+    try {
+      const loginRes = await agent
+        .post("/api/v1/auth/login")
+        .send({ email, password: "Password123" });
+      expect(loginRes.status).toBe(200);
+      expect(loginRes.headers["set-cookie"]?.join(";")).toContain("accessToken=");
+
+      const logoutRes = await agent.post("/api/v1/auth/logout");
+      expect(logoutRes.status).toBe(200);
+      expect(logoutRes.headers["set-cookie"]?.join(";")).toContain(
+        "accessToken=;",
+      );
+      expect(logoutRes.headers["set-cookie"]?.join(";")).toContain(
+        "refreshToken=;",
+      );
+
+      const meRes = await agent.get("/api/v1/auth/me");
+      expect(meRes.status).toBe(401);
+    } finally {
+      await userModel.deleteOne({ _id: user._id });
+    }
+  });
+
   it("POST /api/v1/cart/add should allow anonymous guest carts before product lookup", async () => {
     const res = await request(app)
       .post("/api/v1/cart/add")

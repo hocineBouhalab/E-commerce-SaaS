@@ -7,6 +7,7 @@ import { Gift, Crown, Smartphone, Package } from "lucide-react";
 import productsService from "@/services/productsService";
 import vendorService from "@/services/vendorService";
 import cartService from "@/services/cartService";
+import authService from "@/services/authService";
 
 // Modular Sub-components
 import HomeHeader from "@/components/home/HomeHeader";
@@ -182,9 +183,15 @@ export default function HomePage() {
       {/* 1. Navbar & Header */}
       <HomeHeader
         user={user}
-        onLogout={() => {
+        onLogout={async () => {
+          try {
+            await authService.logout();
+          } catch (error) {
+            console.error("Error logging out:", error);
+            return;
+          }
           logout();
-          window.location.reload();
+          window.location.assign("/login");
         }}
         search={search}
         onSearchChange={setSearch}

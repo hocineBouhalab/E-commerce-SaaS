@@ -25,7 +25,12 @@ export function middleware(request: NextRequest) {
       const payloadBase64 = token.split('.')[1];
       if (payloadBase64) {
         const decodedPayload = JSON.parse(atob(payloadBase64));
-        userRole = decodedPayload.role; // e.g., 'ADMIN', 'VENDOR', 'CLIENT'
+        if (
+          typeof decodedPayload.exp === "number" &&
+          decodedPayload.exp > Date.now() / 1000
+        ) {
+          userRole = decodedPayload.role; // e.g., 'ADMIN', 'VENDOR', 'CLIENT'
+        }
       }
     } catch (e) {
       console.error("Error decoding token in middleware", e);

@@ -7,6 +7,14 @@ import { UserRole } from "../interfaces/IUser";
 import mergeCart from "./mergeCart";
 import logger from "../utils/logger";
 
+const authCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite:
+    process.env.NODE_ENV === "production" ? ("none" as const) : ("lax" as const),
+  path: "/",
+};
+
 const mergeGuestCart = async (sessionId: string, userId: Types.ObjectId) => {
   try {
     await mergeCart(sessionId, userId);
@@ -40,19 +48,13 @@ const createSendToken = async (
   await user.save({ validateBeforeSave: false });
 
   res.cookie("accessToken", accessToken, {
+    ...authCookieOptions,
     expires: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-    path: "/",
   });
 
   res.cookie("refreshToken", refreshToken, {
+    ...authCookieOptions,
     expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-    path: "/",
   });
 
   user.refreshToken = undefined;
@@ -125,21 +127,8 @@ const logout = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    res.cookie("accessToken", "loggedout", {
-      expires: new Date(Date.now() + 1000),
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-    });
-
-    res.cookie("refreshToken", "loggedout", {
-      expires: new Date(Date.now() + 1000),
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-    });
+    res.clearCookie("accessToken", authCookieOptions);
+    res.clearCookie("refreshToken", authCookieOptions);
 
     res.status(200).json({
       status: "success",
