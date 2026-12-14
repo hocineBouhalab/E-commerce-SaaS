@@ -39,10 +39,9 @@ export function middleware(request: NextRequest) {
 
   // 5. The Routing Logic (RBAC - Role Based Access Control)
   if (!userRole) {
-    // If user is NOT logged in and tries to access a protected admin/vendor/manager route, send to login
-    if (isVendorRoute || isAdminRoute || isManagerRoute) {
-      return NextResponse.redirect(new URL('/login', request.url));
-    }
+    // Auth cookies may be scoped to the API subdomain and therefore be
+    // unavailable to frontend middleware. ProtectedRoute verifies via the API.
+    return NextResponse.next();
   } else {
     // If user IS logged in and tries to access login/register, send them to home
     if (isAuthRoute) {

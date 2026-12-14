@@ -13,7 +13,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const { setUser } = useAuthStore();
   const [former, setFormer] = useState({
-    name: "", email: "", password: "", phone: "", role: UserRole.CLIENT,
+    name: "", email: "", password: "", phone: "", role: UserRole.CLIENT, storeName: "",
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -23,7 +23,12 @@ export default function RegisterPage() {
     setLoading(true);
     setError("");
     try {
-      const response = await authService.register(former);
+      const { storeName, ...userData } = former;
+      const response = await authService.register({
+        ...userData,
+        vendorInfo:
+          former.role === UserRole.VENDOR ? { storeName } : undefined,
+      });
       setUser(response);
       const redirect = new URLSearchParams(window.location.search).get("redirect");
       if (redirect?.startsWith("/") && !redirect.startsWith("/register")) {
@@ -37,6 +42,7 @@ export default function RegisterPage() {
       }
     } catch (err: any) {
       setError(err?.message || "فشل إنشاء الحساب. يرجى المحاولة مرة أخرى.");
+    } finally {
       setLoading(false);
     }
   };
@@ -108,6 +114,28 @@ export default function RegisterPage() {
               </div>
 
               {/* Inputs */}
+              {former.role === UserRole.VENDOR && (
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-2">
+                    اسم المتجر
+                  </label>
+                  <div className="relative">
+                    <Store className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                    <input
+                      type="text"
+                      required
+                      minLength={2}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 pr-12 pl-4 text-sm text-slate-900 hover:border-emerald-300 hover:bg-emerald-50/30 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 outline-none transition-all duration-300 shadow-sm hover:shadow-md"
+                      placeholder="مثال: متجر الأناقة"
+                      value={former.storeName}
+                      onChange={(e) =>
+                        setFormer({ ...former, storeName: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="block text-sm font-bold text-slate-700 mb-2">الاسم الكامل</label>
                 <div className="relative">
@@ -152,7 +180,7 @@ export default function RegisterPage() {
                 <div className="relative">
                   <Lock className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
                   <input
-                    type="password" required minLength={6}
+                    type="password" required minLength={8}
                     className="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 pr-12 pl-4 text-sm text-slate-900 hover:border-emerald-300 hover:bg-emerald-50/30 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 outline-none transition-all duration-300 shadow-sm hover:shadow-md"
                     placeholder="••••••••"
                     value={former.password} onChange={(e) => setFormer({ ...former, password: e.target.value })}

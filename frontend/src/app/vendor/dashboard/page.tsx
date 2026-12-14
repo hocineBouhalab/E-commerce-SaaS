@@ -124,8 +124,10 @@ export default function DashboardVendorPage() {
       setChartData(response)
     } catch (error: Error | any) {
       setError(
-        error.response.data.message || "failed to get monthly sales report",
+        error.response?.data?.message || error.message || "failed to get monthly sales report",
       );
+    } finally {
+      setIsLoading(false);
     }
   };
 

@@ -90,6 +90,33 @@ describe("🏥 Health & Core API Tests", () => {
     }
   });
 
+  it("GET /api/v1/auth/me should allow vendors to authenticate before creating a shop", async () => {
+    const suffix = Date.now();
+    const email = `vendor-onboarding-${suffix}@example.com`;
+    const agent = request.agent(app);
+
+    try {
+      const registerRes = await agent
+        .post("/api/v1/auth/register")
+        .send({
+          name: "Vendor Onboarding Test",
+          email,
+          password: "Password123",
+          phone: `+213${String(suffix).slice(-9)}`,
+          role: UserRole.VENDOR,
+          vendorInfo: { storeName: "Onboarding Test Shop" },
+        });
+      expect(registerRes.status).toBe(201);
+      expect(registerRes.body.data.user.shopId).toBeFalsy();
+
+      const meRes = await agent.get("/api/v1/auth/me");
+      expect(meRes.status).toBe(200);
+      expect(meRes.body.data.user.role).toBe(UserRole.VENDOR);
+    } finally {
+      await userModel.deleteOne({ email });
+    }
+  });
+
   it("POST /api/v1/cart/add should allow anonymous guest carts before product lookup", async () => {
     const res = await request(app)
       .post("/api/v1/cart/add")

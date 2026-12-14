@@ -38,22 +38,13 @@ const protect = async (req: any, res: Response, next: NextFunction) => {
     }
 
     const shopId = currentUser.shopId;
-    if (currentUser.role === UserRole.VENDOR && !shopId) {
-      return next(
-        new appError(
-          "You are a vendor but do not have an associated shop. Please contact support.",
-          401,
-        ),
-      );
-    }
-    const shopIsActive = await shopModel.findById(currentUser.shopId);
-    if (
-      currentUser.role === UserRole.VENDOR &&
-      shopIsActive?.status !== ShopStatus.ACTIVE
-    ) {
-      return next(
-        new appError("Your shop is not active. Please contact support.", 401),
-      );
+    if (currentUser.role === UserRole.VENDOR && shopId) {
+      const shop = await shopModel.findById(shopId);
+      if (shop?.status !== ShopStatus.ACTIVE) {
+        return next(
+          new appError("Your shop is not active. Please contact support.", 401),
+        );
+      }
     }
 
     if (currentUser.changedPasswordAfter(decoded.iat)) {

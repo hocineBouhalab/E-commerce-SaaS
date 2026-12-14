@@ -33,6 +33,12 @@ const authService = {
     name: string;
     email: string;
     password: string;
+    phone: string;
+    role: User["role"];
+    vendorInfo?: {
+      storeName: string;
+      commercialRegister?: string;
+    };
   }): Promise<User> => {
     try {
       const response = await api.post("/auth/register", userData);
@@ -59,12 +65,12 @@ const authService = {
         error?.response?.data?.message ||
         "An error occurred while fetching user data. Please try again.";
 
-      if (!silent) {
-        console.error("Fetch User Data API Error:", message);
-      }
-
       if (error?.response?.status === 401) {
         return null;
+      }
+
+      if (!silent) {
+        console.error("Fetch User Data API Error:", message);
       }
 
       throw new Error(message);
