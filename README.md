@@ -22,12 +22,10 @@ A multi-vendor e-commerce platform for the Algerian market, with shops, carts, c
 
 | Screen | Description |
 |---|---|
-| `docs/images/main-screen.png` | Main marketplace screen. |
-| `docs/images/dashboard.png` | Vendor or admin dashboard for managing the platform. |
-| `docs/images/checkout.png` | Multi-vendor checkout and shipping flow. |
-| `docs/images/product-page.png` | Product details and purchasing screen. |
-
-> Replace these placeholder paths with final optimized screenshots in WebP format.
+| ![Main marketplace screen](./docs/images/main-screen.png) | Main marketplace screen. |
+| ![Vendor dashboard](./docs/images/dashboard.png) | Vendor or admin dashboard for managing the platform. |
+| ![Checkout flow](./docs/images/checkout.png) | Multi-vendor checkout and shipping flow. |
+| ![Product page](./docs/images/product-page.png) | Product details and purchasing screen. |
 
 ## Tech Stack
 - Frontend: Next.js 16, React 19, TypeScript, Tailwind CSS, Zustand, Socket.io Client.
