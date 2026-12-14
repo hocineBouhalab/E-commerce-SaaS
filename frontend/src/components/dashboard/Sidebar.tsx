@@ -69,7 +69,7 @@ export default function Sidebar() {
                   initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}
                   className="text-2xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-l from-emerald-700 to-emerald-500"
                 >
-                  SaaSify
+                  EcoMart
                 </motion.span>
               )}
             </AnimatePresence>
